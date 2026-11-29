@@ -1,12 +1,14 @@
-# Copy to /etc/caddy/Caddyfile on the server, then: sudo systemctl reload caddy
+# Live config for /etc/caddy/Caddyfile on the EC2 server.
+# Apply with: sudo systemctl reload caddy
+# Caddy gets and renews the HTTPS certificate for the DuckDNS name automatically.
 
-# Now: plain HTTP on the EC2 public address (any hostname on port 80).
-:80 {
+sukimart.duckdns.org {
 	reverse_proxy localhost:3000
 }
 
-# Later, for a free DuckDNS name with automatic HTTPS, replace the block above with:
-# yourname.duckdns.org {
-# 	reverse_proxy localhost:3000
-# }
-# and set COOKIE_SECURE=true in ~/ElectiveFinals/.env, then: pm2 reload ElectiveFinals
+# Old addresses forward to the secure one
+http://ec2-15-135-150-218.ap-southeast-2.compute.amazonaws.com, http://15.135.150.218 {
+	redir https://sukimart.duckdns.org{uri} permanent
+}
+
+# With HTTPS on, ~/ElectiveFinals/.env must have COOKIE_SECURE=true, then: pm2 reload ElectiveFinals --update-env

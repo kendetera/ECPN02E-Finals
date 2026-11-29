@@ -31,7 +31,7 @@ A complete, believable store back-office built and self-hosted by one student on
 
 ## Operating Context
 
-- **Grading demo:** the instructor or student opens `http://<EC2 public DNS>` (plain HTTP, browser shows "Not secure"), logs in as admin, and walks the pages in front of the class.
+- **Grading demo:** the instructor or student opens `https://sukimart.duckdns.org` (HTTPS via Caddy + Let's Encrypt; the old EC2 address redirects there), logs in as admin, and walks the pages in front of the class.
 - **Devices:** laptop/desktop browser, phones (instructor or classmates opening the link), and tablets or touchscreens (POS shown like a real register). All three must work.
 - **Locale:** Philippines. Currency is Philippine peso (₱). Payroll deductions use SSS, PhilHealth, Pag-IBIG and withholding tax.
 - **Deadline:** due within a week of 2026-11-22.

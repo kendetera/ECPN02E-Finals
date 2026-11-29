@@ -99,16 +99,19 @@ In the EC2 Instance Connect terminal:
 cd ~/ElectiveFinals && npm run create-admin -- admin YourStrongPassword
 ```
 
-Open `http://<your Public IPv4 DNS>` in a browser and log in. 📸 The site open in the browser with the address bar visible.
+Open `https://sukimart.duckdns.org` (see step 8) in a browser and log in. 📸 The site open in the browser with the address bar visible.
 
 ---
 
-## Later (optional): short name + HTTPS with DuckDNS
+## 8. Short name + HTTPS with DuckDNS (done: https://sukimart.duckdns.org)
 
-1. <https://www.duckdns.org> → sign in with GitHub → add a subdomain → set its IP to your **Elastic IP** → **update ip**.
-2. On the server: `sudo nano /etc/caddy/Caddyfile`, replace the contents with the DuckDNS block from [`deploy/Caddyfile`](../deploy/Caddyfile), then `sudo systemctl reload caddy`.
-3. In `~/ElectiveFinals/.env` set `COOKIE_SECURE=true`, then `pm2 reload ElectiveFinals`.
-4. Update the `EC2_HOST` secret if you like (the old DNS name keeps working).
+1. <https://www.duckdns.org> → sign in with GitHub → add the subdomain (`sukimart`) → set its IP to the **Elastic IP** (`15.135.150.218`) → **update ip**.
+2. Security group: inbound **HTTPS 443 from Anywhere-IPv4** must be allowed.
+3. On the server, put the contents of [`deploy/Caddyfile`](../deploy/Caddyfile) in `/etc/caddy/Caddyfile`, then `sudo systemctl reload caddy`. Caddy fetches and renews the certificate itself; the old `ec2-…` and IP addresses redirect to the HTTPS name.
+4. In `~/ElectiveFinals/.env` set `COOKIE_SECURE=true`, then `pm2 reload ElectiveFinals --update-env`.
+5. The `EC2_HOST` deploy secret can stay as the `ec2-…` DNS name (SSH still uses it).
+
+If HTTPS doesn't answer after a reload: `cat /etc/caddy/Caddyfile` (was the file saved?), `sudo caddy validate --config /etc/caddy/Caddyfile`, and `sudo journalctl -u caddy --no-pager -n 30`.
 
 ## After grading: stop the meter
 
