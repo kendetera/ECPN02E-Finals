@@ -1,20 +1,22 @@
 // Labeled input bound to a key of a form state object.
-export default function Field({ label, name, form, setForm, type = 'text', options, required, ...rest }) {
+// `className` sizes the field in its grid (e.g. "w2" spans two columns).
+// `readOnly` renders a filled-in, non-editable value (computed or looked-up fields).
+export default function Field({ label, name, form, setForm, type = 'text', options, required, className = '', readOnly, ...rest }) {
   const value = form[name] ?? '';
   const onChange = (e) => setForm((f) => ({ ...f, [name]: e.target.value }));
   return (
-    <label className="field">
+    <label className={`field ${className}`.trim()}>
       <span>{label}{required && ' *'}</span>
-      {options ? (
-        <select value={value} onChange={onChange} required={required}>
-          <option value="">Select…</option>
+      {options && !readOnly ? (
+        <select value={value} onChange={onChange} required={required} {...rest}>
+          <option value="">-- select one --</option>
           {options.map((o) => {
             const [val, text] = Array.isArray(o) ? o : [o, o];
             return <option key={val} value={val}>{text}</option>;
           })}
         </select>
       ) : (
-        <input type={type} value={value} onChange={onChange} required={required} {...rest} />
+        <input type={type} value={value} onChange={onChange} required={required} readOnly={readOnly} tabIndex={readOnly ? -1 : undefined} {...rest} />
       )}
     </label>
   );

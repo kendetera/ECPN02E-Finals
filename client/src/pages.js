@@ -1,16 +1,19 @@
 import {
-  LayoutGrid, UserPlus, Wallet, ShoppingCart, Users, ReceiptText, ChartColumn, IdCard, UserCog,
+  House, UserPlus, Users, Wallet, ReceiptText, ShoppingCart, ChartColumn, UserCog, IdCard,
 } from 'lucide-react';
 
-// Sidebar entries. `key` must match a page key in server/roles.js.
+// Sidebar, in the order the project brief lists it. `key` must match a page key in server/roles.js.
 export const PAGES = [
-  { key: 'dashboard', path: '/', label: 'Dashboard', icon: LayoutGrid },
-  { key: 'employee-registration', path: '/employees/register', label: 'Employee Registration', group: 'Forms', icon: UserPlus },
-  { key: 'payroll', path: '/payroll', label: 'Payroll', group: 'Forms', icon: Wallet },
-  { key: 'pos', path: '/pos', label: 'POS', group: 'Forms', icon: ShoppingCart },
-  { key: 'employee-report', path: '/reports/employees', label: 'Employee Report', group: 'Reports', icon: Users },
-  { key: 'payroll-report', path: '/reports/payroll', label: 'Payroll Report', group: 'Reports', icon: ReceiptText },
-  { key: 'sales-report', path: '/reports/sales', label: 'Sales Report', group: 'Reports', icon: ChartColumn },
-  { key: 'user-report', path: '/reports/users', label: 'User Account Report', group: 'Reports', icon: IdCard },
-  { key: 'user-account', path: '/users', label: 'User Account', group: 'Admin', icon: UserCog },
+  { key: 'dashboard', path: '/', label: 'Home', icon: House },
+  { key: 'employee-registration', path: '/employees/register', label: 'Employee Registration', icon: UserPlus },
+  { key: 'employee-report', path: '/reports/employees', label: 'Employee Report', icon: Users },
+  { key: 'payroll', path: '/payroll', label: 'Payroll', icon: Wallet },
+  { key: 'payroll-report', path: '/reports/payroll', label: 'Payroll Report', icon: ReceiptText },
+  { key: 'pos', path: '/pos', label: 'POS', icon: ShoppingCart },
+  { key: 'sales-report', path: '/reports/sales', label: 'POS Sales Report', icon: ChartColumn },
+  { key: 'user-account', path: '/users', label: 'User Account', icon: UserCog },
+  { key: 'user-report', path: '/reports/users', label: 'User Account Report', icon: IdCard },
 ];
+
+export const STORE_NAME = 'SukiMart';
+export const TAGLINE = "Your suki's neighborhood store";

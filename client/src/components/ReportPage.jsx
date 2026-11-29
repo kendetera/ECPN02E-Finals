@@ -5,7 +5,7 @@ import PageHead from './PageHead.jsx';
 
 // Generic report: search box (+ optional date range) and a table of saved records.
 // columns: [{ label, render: (row) => value, num?: true, code?: true }]
-export default function ReportPage({ title, description, endpoint, columns, placeholder, dateRange, footer }) {
+export default function ReportPage({ title, description, endpoint, columns, placeholder, searchLabel, dateRange, footer }) {
   const [q, setQ] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -32,7 +32,8 @@ export default function ReportPage({ title, description, endpoint, columns, plac
     <section>
       <PageHead title={title}>{description ?? 'Search records saved in the database.'}</PageHead>
       <form className="search" onSubmit={search} role="search">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder ?? 'Search…'} aria-label={placeholder ?? 'Search'} />
+        {searchLabel && <label htmlFor="report-q" className="search-label">{searchLabel}:</label>}
+        <input id="report-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder ?? 'Search…'} aria-label={searchLabel ?? placeholder ?? 'Search'} />
         {dateRange && (
           <>
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From" />

@@ -1,62 +1,62 @@
 import { Router } from 'express';
-import { db } from '../supabase.js';
 import { requireAuth, requirePage } from '../auth.js';
-import { fail } from './util.js';
+import { DuplicateError } from '../store/employees.js';
+import { buildPayrollRow } from '../store/payroll.js';
 
-const router = Router();
-router.use(requireAuth);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const num = (v) => Number(v) || 0;
+export default function payrollRoutes(store) {
+  const router = Router();
+  router.use(requireAuth);
 
-// Gross = daily rate x days + OT hours x (daily rate / 8) x 1.25. Net = gross - deductions.
-// Recomputed here so the saved numbers never depend on the browser.
-export function computePay({ daily_rate, days_worked, overtime_hours, sss, philhealth, pagibig, tax }) {
-  const rate = num(daily_rate);
-  const gross = rate * num(days_worked) + num(overtime_hours) * (rate / 8) * 1.25;
-  const deductions = num(sss) + num(philhealth) + num(pagibig) + num(tax);
-  const round = (n) => Math.round(n * 100) / 100;
-  return { gross_pay: round(gross), total_deductions: round(deductions), net_pay: round(gross - deductions) };
-}
-
-router.post('/', requirePage('payroll'), async (req, res) => {
-  const b = req.body ?? {};
-  if (!b.employee_id || !b.period_start || !b.period_end) return fail(res, 'Employee and pay period are required');
-
-  const { data: emp, error: empErr } = await db.from('employees').select('daily_rate').eq('id', b.employee_id).single();
-  if (empErr) return fail(res, 'Employee not found');
-
-  const row = {
-    employee_id: b.employee_id,
-    period_start: b.period_start,
-    period_end: b.period_end,
-    days_worked: num(b.days_worked),
-    overtime_hours: num(b.overtime_hours),
-    daily_rate: num(emp.daily_rate),
-    sss: num(b.sss),
-    philhealth: num(b.philhealth),
-    pagibig: num(b.pagibig),
-    tax: num(b.tax),
+  // Shared checks for Save and Update: a known employee and a paydate.
+  const load = async (req, res) => {
+    const number = String(req.body?.employee_number ?? '').trim();
+    if (!number) return res.status(400).json({ error: 'Search an employee first' }), null;
+    if (!ISO_DATE.test(req.body?.paydate ?? '')) return res.status(400).json({ error: 'Enter the Paydate' }), null;
+    const employee = await store.employees.findByNumber(number);
+    if (!employee) return res.status(404).json({ error: `No employee with Employee Number ${number}` }), null;
+    return employee;
   };
-  Object.assign(row, computePay(row));
 
-  const { error } = await db.from('payroll').insert(row);
-  if (error) return fail(res, error);
-  res.json({ ok: true, ...computePay(row) });
-});
+  // SAVE: a new payroll for this employee and paydate. Figures are recomputed here.
+  router.post('/', requirePage('payroll'), async (req, res) => {
+    const employee = await load(req, res);
+    if (!employee) return;
+    try {
+      const saved = await store.payroll.create(buildPayrollRow(employee, req.body));
+      res.json({ ok: true, payroll: saved });
+    } catch (err) {
+      if (err instanceof DuplicateError) {
+        return res.status(409).json({ error: `Payroll for ${employee.employee_number} on ${req.body.paydate} is already saved. Use Update to change it.` });
+      }
+      throw err;
+    }
+  });
 
-// Payroll Report: search by employee name, optional period dates.
-router.get('/', requirePage('payroll-report'), async (req, res) => {
-  let query = db
-    .from('payroll')
-    .select('*, employees!inner(first_name, last_name, employee_code)')
-    .order('period_start', { ascending: false });
-  const q = String(req.query.q ?? '').replace(/[,()*%\\]/g, ' ').trim();
-  if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,employee_code.ilike.%${q}%`, { referencedTable: 'employees' });
-  if (req.query.from) query = query.gte('period_start', req.query.from);
-  if (req.query.to) query = query.lte('period_end', req.query.to);
-  const { data, error } = await query;
-  if (error) return fail(res, error);
-  res.json(data);
-});
+  // UPDATE: change the payroll already saved for this employee and paydate.
+  router.put('/', requirePage('payroll'), async (req, res) => {
+    const employee = await load(req, res);
+    if (!employee) return;
+    const existing = await store.payroll.find(employee.id, req.body.paydate);
+    if (!existing) {
+      return res.status(404).json({ error: `No saved payroll for ${employee.employee_number} on ${req.body.paydate}. Use Save first.` });
+    }
+    const updated = await store.payroll.update(existing.id, buildPayrollRow(employee, req.body));
+    res.json({ ok: true, payroll: updated });
+  });
 
-export default router;
+  // The saved payroll for an employee and paydate, so Search can load it for Update.
+  router.get('/for/:number', requirePage('payroll'), async (req, res) => {
+    const employee = await store.employees.findByNumber(req.params.number.trim());
+    if (!employee || !ISO_DATE.test(req.query.paydate ?? '')) return res.json(null);
+    res.json(await store.payroll.find(employee.id, req.query.paydate));
+  });
+
+  // Payroll Report: search by Employee Number or part of a name.
+  router.get('/', requirePage('payroll-report'), async (req, res) => {
+    res.json(await store.payroll.search(req.query.q));
+  });
+
+  return router;
+}

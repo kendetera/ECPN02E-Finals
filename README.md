@@ -39,3 +39,17 @@ Add the column in `db/schema.sql` (and run an `alter table … add column …` i
 ## Still to do
 - Replace the placeholder POS (`client/src/pages/Pos.jsx`) with the 5 prelim POS pages.
 - Extra employee / payroll fields from the prelim work.
+
+## Switching an existing database to the project-brief fields
+
+`db/reset.sql` rebuilds every table to match the brief's pages and creates the `employee-photos` bucket.
+It **deletes all employees, payroll, sales and user accounts** (keeping admin logins). In Supabase:
+SQL Editor → New query → paste all of `db/reset.sql` → Run. A brand-new database uses `db/schema.sql` instead.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the API against an in-memory store (no database needed), plus the payroll and POS calculation rules in `shared/`.

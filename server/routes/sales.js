@@ -1,48 +1,34 @@
 import { Router } from 'express';
-import { db } from '../supabase.js';
 import { requireAuth, requirePage } from '../auth.js';
-import { fail } from './util.js';
+import { buildSale, toReportRows } from '../store/sales.js';
 
-const router = Router();
-router.use(requireAuth);
+export default function salesRoutes(store) {
+  const router = Router();
+  router.use(requireAuth);
 
-// POS checkout. Placeholder shape until the prelim POS pages are ported:
-// body = { items: [{ name, price, quantity }], cash }
-router.post('/', requirePage('pos'), async (req, res) => {
-  const items = Array.isArray(req.body?.items) ? req.body.items : [];
-  if (!items.length) return fail(res, 'Cart is empty');
+  // SAVE: one Sale ID, one row per cart item. Prices and totals come from the catalogue.
+  router.post('/', requirePage('pos'), async (req, res) => {
+    const built = buildSale(req.body, req.user.username);
+    if (built.error) return res.status(400).json({ error: built.error });
+    const sale = await store.sales.create(built.sale, built.items);
+    res.json({ ok: true, sale });
+  });
 
-  const lines = items.map((i) => ({
-    name: String(i.name ?? ''),
-    price: Number(i.price) || 0,
-    quantity: Math.max(1, Math.floor(Number(i.quantity) || 1)),
-  }));
-  const total = Math.round(lines.reduce((s, l) => s + l.price * l.quantity, 0) * 100) / 100;
-  const cash = Number(req.body?.cash) || 0;
-  if (cash < total) return fail(res, 'Cash is less than the total');
+  // UPDATE: re-save a sale (e.g. after correcting Cash Given or the cart).
+  router.put('/:saleNo', requirePage('pos'), async (req, res) => {
+    const saleNo = Number(req.params.saleNo);
+    const existing = Number.isInteger(saleNo) ? await store.sales.findByNo(saleNo) : null;
+    if (!existing) return res.status(404).json({ error: `No sale with Sale ID ${req.params.saleNo}` });
+    const built = buildSale(req.body, req.user.username);
+    if (built.error) return res.status(400).json({ error: built.error });
+    const sale = await store.sales.replace(saleNo, built.sale, built.items);
+    res.json({ ok: true, sale });
+  });
 
-  const { data: sale, error } = await db
-    .from('sales')
-    .insert({ total, cash, change: Math.round((cash - total) * 100) / 100, cashier: req.user.username })
-    .select('id, receipt_no')
-    .single();
-  if (error) return fail(res, error);
+  // POS Sales Report: one row per item; search by Sale ID or product name.
+  router.get('/', requirePage('sales-report'), async (req, res) => {
+    res.json(toReportRows(await store.sales.all(), req.query.q));
+  });
 
-  const { error: itemErr } = await db.from('sale_items').insert(lines.map((l) => ({ ...l, sale_id: sale.id })));
-  if (itemErr) return fail(res, itemErr);
-  res.json({ ok: true, receipt_no: sale.receipt_no, total });
-});
-
-// Sales Report: search by receipt number or cashier, optional date range.
-router.get('/', requirePage('sales-report'), async (req, res) => {
-  let query = db.from('sales').select('*, sale_items(name, price, quantity)').order('created_at', { ascending: false });
-  const q = String(req.query.q ?? '').replace(/[,()*%\\]/g, ' ').trim();
-  if (q) query = query.or(`receipt_no.ilike.%${q}%,cashier.ilike.%${q}%`);
-  if (req.query.from) query = query.gte('created_at', req.query.from);
-  if (req.query.to) query = query.lte('created_at', `${req.query.to}T23:59:59`);
-  const { data, error } = await query;
-  if (error) return fail(res, error);
-  res.json(data);
-});
-
-export default router;
+  return router;
+}

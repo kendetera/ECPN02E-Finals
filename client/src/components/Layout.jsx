@@ -10,7 +10,6 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const visible = PAGES.filter((p) => can(p.key));
-  const groups = [...new Set(visible.map((p) => p.group ?? ''))];
 
   useEffect(() => setOpen(false), [location.pathname]); // close the phone menu after navigating
 
@@ -27,26 +26,22 @@ export default function Layout() {
       <aside id="sidebar" className={`sidebar${open ? ' open' : ''}`}>
         <div className="sidebar-brand"><Brand /></div>
         <nav aria-label="Main">
-          {groups.map((g) => (
-            <div key={g || 'main'} className="nav-section">
-              {g && <div className="nav-group">{g}</div>}
-              {visible.filter((p) => (p.group ?? '') === g).map(({ key, path, label, icon: Icon }) => (
-                <NavLink key={key} to={path} end={path === '/'}>
-                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                  <span>{label}</span>
-                </NavLink>
-              ))}
-            </div>
+          {visible.map(({ key, path, label, icon: Icon }) => (
+            <NavLink key={key} to={path} end={path === '/'}>
+              <Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
           ))}
+          <button className="nav-logout" onClick={logout}>
+            <LogOut size={18} strokeWidth={2} aria-hidden="true" />
+            <span>Logout</span>
+          </button>
         </nav>
         <div className="sidebar-foot">
           <div className="who">
             <span className="who-name">{user.username}</span>
             <span className="role">{user.role}</span>
           </div>
-          <button className="logout" onClick={logout}>
-            <LogOut size={16} aria-hidden="true" /> Log out
-          </button>
         </div>
       </aside>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}

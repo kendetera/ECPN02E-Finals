@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
+import Modal from '../components/Modal.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -8,6 +9,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -42,7 +44,15 @@ export default function Login() {
           <LogIn size={18} aria-hidden="true" />
           {busy ? 'Logging in…' : 'Log in'}
         </button>
+        <button type="button" className="link login-forgot" onClick={() => setForgot(true)}>
+          Forgot Password?
+        </button>
       </form>
+      <Modal
+        tone="info"
+        message={forgot ? 'Ask your admin to reset your password on the User Account page.' : ''}
+        onClose={() => setForgot(false)}
+      />
     </div>
   );
 }

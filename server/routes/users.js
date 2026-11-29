@@ -1,60 +1,120 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { db } from '../supabase.js';
 import { requireAuth, requirePage } from '../auth.js';
 import { ROLE_NAMES } from '../roles.js';
-import { searchFilter, fail } from './util.js';
+import { DuplicateError } from '../store/employees.js';
 
-const router = Router();
-router.use(requireAuth);
+const STATUSES = ['Active', 'Inactive'];
 
-const PUBLIC_COLS = 'id, username, role, employee_id, created_at';
+// Never send password hashes to the browser.
+const publicUser = (u) => u && {
+  id: u.id, username: u.username, role: u.role, user_status: u.user_status ?? 'Active',
+  employee_id: u.employee_id ?? null, created_at: u.created_at,
+};
 
-router.get('/roles', (_req, res) => res.json(ROLE_NAMES));
+export default function userRoutes(store) {
+  const router = Router();
+  router.use(requireAuth);
 
-// User Account Report: search by username or role.
-router.get('/', requirePage('user-report'), async (req, res) => {
-  let query = db.from('users').select(PUBLIC_COLS).order('username');
-  const filter = searchFilter(req.query.q, ['username', 'role']);
-  if (filter) query = query.or(filter);
-  const { data, error } = await query;
-  if (error) return fail(res, error);
-  res.json(data);
-});
+  router.get('/roles', (_req, res) => res.json(ROLE_NAMES));
 
-// User Account page: Find by exact username.
-router.get('/find/:username', requirePage('user-account'), async (req, res) => {
-  const { data, error } = await db.from('users').select(PUBLIC_COLS).eq('username', req.params.username).maybeSingle();
-  if (error) return fail(res, error);
-  if (!data) return res.status(404).json({ error: 'No account with that username' });
-  res.json(data);
-});
+  // User Account Report: username, name, user type, status, employee number.
+  router.get('/', requirePage('user-report'), async (req, res) => {
+    const rows = await store.users.search(req.query.q);
+    res.json(rows.map((u) => ({ ...publicUser(u), employee: u.employee ?? null })));
+  });
 
-// Save: create if new, update if the username exists. Password optional on update.
-router.post('/', requirePage('user-account'), async (req, res) => {
-  const { username, password, role, employee_id } = req.body ?? {};
-  if (!username) return fail(res, 'Username is required');
-  if (!ROLE_NAMES.includes(role)) return fail(res, 'Pick a valid role');
+  // Search on the User Account page: by Employee Number or by Username.
+  router.get('/lookup', requirePage('user-account'), async (req, res) => {
+    const number = String(req.query.employee_number ?? '').trim();
+    const username = String(req.query.username ?? '').trim();
+    if (number) {
+      const employee = await store.employees.findByNumber(number);
+      if (!employee) return res.status(404).json({ error: `No employee with Employee Number ${number}` });
+      const account = await store.users.findByEmployeeId(employee.id);
+      return res.json({ employee, account: publicUser(account) });
+    }
+    if (username) {
+      const account = await store.users.findByUsername(username);
+      if (!account) return res.status(404).json({ error: `No account with username ${username}` });
+      const employee = account.employee_id ? await store.employees.findById(account.employee_id) : null;
+      return res.json({ employee, account: publicUser(account) });
+    }
+    res.status(400).json({ error: 'Enter an Employee Number or a Username' });
+  });
 
-  const { data: existing } = await db.from('users').select('id').eq('username', username).maybeSingle();
-  if (!existing && !password) return fail(res, 'Password is required for a new account');
+  // Validates the form shared by Save and Update. Returns the row to write, or sends an error.
+  const validate = async (req, res, { isNew, existing }) => {
+    const b = req.body ?? {};
+    const username = String(b.username ?? '').trim();
+    const password = String(b.password ?? '');
+    const confirm = String(b.confirm_password ?? '');
+    const number = String(b.employee_number ?? '').trim();
 
-  const row = { username, role, employee_id: employee_id || null };
-  if (password) row.password_hash = await bcrypt.hash(password, 10);
+    if (!username) return res.status(400).json({ error: 'Enter a Username' }), null;
+    if (isNew && !password) return res.status(400).json({ error: 'Enter a Password' }), null;
+    if (password && password.length < 6) return res.status(400).json({ error: 'Password needs at least 6 characters' }), null;
+    if (password !== confirm) return res.status(400).json({ error: 'Password and Confirm Password do not match' }), null;
+    if (!ROLE_NAMES.includes(b.role)) return res.status(400).json({ error: 'Choose a User Type' }), null;
+    if (!STATUSES.includes(b.user_status)) return res.status(400).json({ error: 'Choose a User Status' }), null;
 
-  const { error } = existing
-    ? await db.from('users').update(row).eq('id', existing.id)
-    : await db.from('users').insert(row);
-  if (error) return fail(res, error);
-  res.json({ ok: true, created: !existing });
-});
+    let employeeId = existing?.employee_id ?? null;
+    if (number) {
+      const employee = await store.employees.findByNumber(number);
+      if (!employee) return res.status(404).json({ error: `No employee with Employee Number ${number}` }), null;
+      const holder = await store.users.findByEmployeeId(employee.id);
+      if (holder && holder.id !== existing?.id) {
+        return res.status(409).json({ error: `Employee ${number} already has the account "${holder.username}"` }), null;
+      }
+      employeeId = employee.id;
+    } else if (isNew) {
+      return res.status(400).json({ error: 'Enter the Employee Number this account belongs to' }), null;
+    }
 
-router.delete('/:username', requirePage('user-account'), async (req, res) => {
-  if (req.params.username === req.user.username) return fail(res, 'You cannot delete your own account');
-  const { data, error } = await db.from('users').delete().eq('username', req.params.username).select('id');
-  if (error) return fail(res, error);
-  if (!data.length) return res.status(404).json({ error: 'No account with that username' });
-  res.json({ ok: true });
-});
+    const row = { username, role: b.role, user_status: b.user_status, employee_id: employeeId };
+    if (password) row.password_hash = await bcrypt.hash(password, 10);
+    return row;
+  };
 
-export default router;
+  // SAVE: create a new account.
+  router.post('/', requirePage('user-account'), async (req, res) => {
+    const row = await validate(req, res, { isNew: true });
+    if (!row) return;
+    try {
+      const saved = await store.users.create(row);
+      res.json({ ok: true, account: publicUser(saved) });
+    } catch (err) {
+      if (err instanceof DuplicateError) return res.status(409).json({ error: `Username ${row.username} is already taken` });
+      throw err;
+    }
+  });
+
+  // UPDATE: change an existing account. A blank password keeps the current one.
+  router.put('/:id', requirePage('user-account'), async (req, res) => {
+    const existing = await store.users.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'That account no longer exists' });
+    const row = await validate(req, res, { isNew: false, existing });
+    if (!row) return;
+    if (existing.id === req.user.id && (row.user_status !== 'Active' || row.role !== existing.role)) {
+      return res.status(400).json({ error: 'You cannot change your own User Type or deactivate your own account' });
+    }
+    try {
+      const saved = await store.users.update(existing.id, row);
+      res.json({ ok: true, account: publicUser(saved) });
+    } catch (err) {
+      if (err instanceof DuplicateError) return res.status(409).json({ error: `Username ${row.username} is already taken` });
+      throw err;
+    }
+  });
+
+  // DELETE: remove an account (never your own).
+  router.delete('/:id', requirePage('user-account'), async (req, res) => {
+    if (req.params.id === req.user.id) return res.status(400).json({ error: 'You cannot delete your own account' });
+    const existing = await store.users.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'That account no longer exists' });
+    await store.users.remove(existing.id);
+    res.json({ ok: true });
+  });
+
+  return router;
+}

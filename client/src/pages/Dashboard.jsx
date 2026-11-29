@@ -4,20 +4,15 @@ import { ShoppingCart, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { api, peso } from '../api.js';
 import PageHead from '../components/PageHead.jsx';
+import { STORE_NAME, TAGLINE } from '../pages.js';
 
 const dayName = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-PH', { weekday: 'short' });
 const wholePeso = (n) => Number(n).toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 });
 const timeOf = (iso) => new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
 
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Magandang umaga';
-  if (h < 18) return 'Magandang hapon';
-  return 'Magandang gabi';
-}
 
 export default function Dashboard() {
-  const { user, can } = useAuth();
+  const { can } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -31,7 +26,7 @@ export default function Dashboard() {
   return (
     <section>
       <PageHead
-        title={`${greeting()}, ${user.username}`}
+        title={STORE_NAME}
         actions={
           <>
             {can('employee-registration') && (
@@ -43,7 +38,7 @@ export default function Dashboard() {
           </>
         }
       >
-        {today}
+        {TAGLINE} · {today}
       </PageHead>
 
       {error && <p className="error" role="alert">Could not load today's figures: {error}</p>}
@@ -61,8 +56,8 @@ export default function Dashboard() {
           </div>
           <div className="tile-field" aria-hidden="true" />
         </div>
-        <Stat label="Receipts today" value={data?.today.receipts} />
-        {can('employee-report') && <Stat label="Active employees" value={data?.activeEmployees} />}
+        <Stat label="Sales today" value={data?.today.receipts} />
+        {can('employee-report') && <Stat label="Employees" value={data?.employees} />}
         {can('payroll-report') && <Stat label="Payroll this month" value={data && peso(data.payrollThisMonth)} />}
       </div>
 
@@ -91,20 +86,20 @@ export default function Dashboard() {
 
         <div className="panel">
           <div className="panel-head">
-            <h2>Latest receipts</h2>
-            {can('sales-report') && <Link to="/reports/sales" className="link">Sales Report</Link>}
+            <h2>Latest sales</h2>
+            {can('sales-report') && <Link to="/reports/sales" className="link">POS Sales Report</Link>}
           </div>
           {data && data.latest.length === 0 ? (
-            <Empty text="No receipts yet." />
+            <Empty text="No sales yet." />
           ) : (
             <table className="compact">
               <thead>
-                <tr><th>Receipt</th><th>Time</th><th>Cashier</th><th className="num">Total</th></tr>
+                <tr><th>Sale ID</th><th>Time</th><th>Cashier</th><th className="num">Total</th></tr>
               </thead>
               <tbody>
                 {(data?.latest ?? []).map((s) => (
-                  <tr key={s.receipt_no}>
-                    <td className="code">{s.receipt_no}</td>
+                  <tr key={s.sale_no}>
+                    <td className="code">{s.sale_no}</td>
                     <td>{timeOf(s.created_at)}</td>
                     <td>{s.cashier}</td>
                     <td className="num">{peso(s.total)}</td>

@@ -1,65 +1,73 @@
 import ReportPage from '../components/ReportPage.jsx';
 import { peso } from '../api.js';
+import { fullName } from '../options.js';
 
-const date = (d) => (d ? new Date(d).toLocaleDateString('en-PH') : '');
-const dateTime = (d) => (d ? new Date(d).toLocaleString('en-PH') : '');
-const name = (e) => (e ? `${e.last_name}, ${e.first_name}` : '');
 
+// Company Employee's List (project brief, report page).
 export const EmployeeReport = () => (
   <ReportPage
     title="Employee Report"
-    description="Every employee saved through Employee Registration."
+    description="Company employee's list: every employee saved through Employee Registration."
     endpoint="/employees"
-    placeholder="Search name, ID, department or position"
+    searchLabel="Employee Number"
+    placeholder="Employee Number or name"
     columns={[
-      { label: 'ID', code: true, render: (r) => r.employee_code },
-      { label: 'Name', render: name },
-      { label: 'Position', render: (r) => r.position },
+      { label: 'Employee Number', code: true, render: (r) => r.employee_number },
+      { label: 'Employee Name', render: fullName },
+      { label: 'Date of Birth', render: (r) => r.birthdate ?? '' },
+      { label: 'Qual. Dependents', render: (r) => r.qualified_dep_status },
+      { label: 'Civil Status', render: (r) => r.civil_status },
       { label: 'Department', render: (r) => r.department },
-      { label: 'Contact', render: (r) => r.contact_number },
-      { label: 'Date hired', render: (r) => date(r.date_hired) },
-      { label: 'Daily rate', num: true, render: (r) => peso(r.daily_rate) },
-      { label: 'Status', render: (r) => r.status },
+      { label: 'Designation', render: (r) => r.designation },
+      { label: 'Employee Status', render: (r) => r.employee_status },
     ]}
   />
 );
 
+// Employee's Payroll List (project brief, report page).
 export const PayrollReport = () => (
   <ReportPage
     title="Payroll Report"
-    description="Saved payroll records. Filter by employee or pay period."
+    description="Employee's payroll list: every payroll saved on the Payroll page, newest paydate first."
     endpoint="/payroll"
-    placeholder="Search employee name or ID"
-    dateRange
+    searchLabel="Employee Number"
+    placeholder="Employee Number or name"
     columns={[
-      { label: 'Employee', render: (r) => `${r.employees.employee_code} · ${name(r.employees)}` },
-      { label: 'Period', render: (r) => `${date(r.period_start)} – ${date(r.period_end)}` },
-      { label: 'Days', num: true, render: (r) => r.days_worked },
-      { label: 'OT hrs', num: true, render: (r) => r.overtime_hours },
-      { label: 'Gross', num: true, render: (r) => peso(r.gross_pay) },
-      { label: 'Deductions', num: true, render: (r) => peso(r.total_deductions) },
-      { label: 'Net', num: true, render: (r) => peso(r.net_pay) },
+      { label: 'Employee Number', code: true, render: (r) => r.employee?.employee_number },
+      { label: 'Employee Name', render: (r) => fullName(r.employee) },
+      { label: 'Basic Income', num: true, render: (r) => peso(r.basic_income) },
+      { label: 'Honorarium Income', num: true, render: (r) => peso(r.honorarium_income) },
+      { label: 'Other Income', num: true, render: (r) => peso(r.other_income) },
+      { label: 'Gross Income', num: true, render: (r) => peso(r.gross_income) },
+      { label: 'Total Deduction', num: true, render: (r) => peso(r.total_deductions) },
+      { label: 'Net Income', num: true, render: (r) => peso(r.net_income) },
+      { label: 'Paydate', render: (r) => r.paydate },
     ]}
-    footer={(rows) => <>Total net pay: <strong>{peso(rows.reduce((s, r) => s + Number(r.net_pay), 0))}</strong></>}
+    footer={(rows) => <>Total net income: <strong>{peso(rows.reduce((s, r) => s + Number(r.net_income), 0))}</strong></>}
   />
 );
 
+// POS Sales List (project brief, report page): one row per item sold.
 export const SalesReport = () => (
   <ReportPage
-    title="Sales Report"
-    description="Every sale checked out at the POS, with its OR number."
+    title="POS Sales Report"
+    description="POS sales list: one row per item sold, newest Sale ID first."
     endpoint="/sales"
-    placeholder="Search receipt no. or cashier"
-    dateRange
+    searchLabel="Sale Id No."
+    placeholder="Sale ID or product name"
     columns={[
-      { label: 'Receipt', code: true, render: (r) => r.receipt_no },
-      { label: 'Date', render: (r) => dateTime(r.created_at) },
-      { label: 'Cashier', render: (r) => r.cashier },
-      { label: 'Items', render: (r) => r.sale_items.map((i) => `${i.quantity}× ${i.name}`).join(', ') },
-      { label: 'Total', num: true, render: (r) => peso(r.total) },
+      { label: 'Product Name', render: (r) => r.product_name },
+      { label: 'Quantity', num: true, render: (r) => r.quantity },
+      { label: 'Product Price', num: true, render: (r) => peso(r.product_price) },
+      { label: 'Discount Amount', num: true, render: (r) => peso(r.discount_amount) },
+      { label: 'Discounted Amount', num: true, render: (r) => peso(r.discounted_amount) },
+      { label: 'Discount Option', render: (r) => r.discount_option },
+      { label: 'Cash Given', num: true, render: (r) => peso(r.cash_given) },
+      { label: 'Change', num: true, render: (r) => peso(r.change) },
+      { label: 'Sale ID', code: true, num: true, render: (r) => r.sale_no },
     ]}
     footer={(rows) => (
-      <>{rows.length} sales · Total: <strong>{peso(rows.reduce((s, r) => s + Number(r.total), 0))}</strong></>
+      <>{new Set(rows.map((r) => r.sale_no)).size} sales · Total sold: <strong>{peso(rows.reduce((s, r) => s + Number(r.discounted_amount), 0))}</strong></>
     )}
   />
 );
@@ -67,13 +75,16 @@ export const SalesReport = () => (
 export const UserReport = () => (
   <ReportPage
     title="User Account Report"
-    description="All login accounts and their roles."
+    description="All login accounts, their user type and status."
     endpoint="/users"
-    placeholder="Search username or role"
+    searchLabel="Username"
+    placeholder="Username, Employee Number or name"
     columns={[
-      { label: 'Username', render: (r) => r.username },
-      { label: 'Role', render: (r) => r.role },
-      { label: 'Created', render: (r) => date(r.created_at) },
+      { label: 'Username', code: true, render: (r) => r.username },
+      { label: 'Name', render: (r) => fullName(r.employee) || '—' },
+      { label: 'User Type', render: (r) => r.role.charAt(0).toUpperCase() + r.role.slice(1) },
+      { label: 'User Status', render: (r) => r.user_status },
+      { label: 'Employee Number', render: (r) => r.employee?.employee_number ?? '—' },
     ]}
   />
 );

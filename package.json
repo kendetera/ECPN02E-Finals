@@ -12,7 +12,8 @@
     "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
     "build": "npm --prefix client ci && npm --prefix client run build",
     "start": "node --env-file-if-exists=.env server/index.js",
-    "create-admin": "node --env-file-if-exists=.env server/scripts/create-admin.js"
+    "create-admin": "node --env-file-if-exists=.env server/scripts/create-admin.js",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
