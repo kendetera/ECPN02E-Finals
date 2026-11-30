@@ -430,3 +430,10 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
   .products { grid-template-columns: repeat(2, 1fr); }
 }
 .photo-picker button { width: 136px; white-space: nowrap; padding-inline: var(--s1); }
+
+/* POS cart: quantity stepper (− / number / +) */
+.qty-step { display: inline-flex; align-items: center; gap: 2px; justify-content: flex-end; }
+.qty-step .step { min-height: 32px; min-width: 32px; padding: 0; background: var(--tile); color: var(--ink); border-color: var(--line); }
+.qty-step .step:hover:not(:disabled) { background: #fff; border-color: var(--slate); }
+.qty-step input { width: 48px; min-height: 32px; padding: 0 4px; text-align: center; -moz-appearance: textfield; }
+.qty-step input::-webkit-outer-spin-button, .qty-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

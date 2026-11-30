@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Search, ShoppingCart, X } from 'lucide-react';
+import { Minus, Plus, Search, ShoppingCart, X } from 'lucide-react';
 import { api, peso } from '../api.js';
 import Modal from '../components/Modal.jsx';
 import PageHead from '../components/PageHead.jsx';
@@ -66,6 +66,13 @@ export default function Pos() {
 
   const removeLine = (id) => {
     setCart((c) => c.filter((l) => l.product_id !== id));
+    invalidate();
+  };
+
+  // Change a cart line's quantity in place; going below 1 removes the line.
+  const setLineQty = (id, quantity) => {
+    if (!Number.isInteger(quantity)) return;
+    setCart((c) => (quantity < 1 ? c.filter((l) => l.product_id !== id) : c.map((l) => (l.product_id === id ? { ...l, quantity } : l))));
     invalidate();
   };
 
@@ -209,7 +216,16 @@ export default function Pos() {
                   return (
                     <tr key={l.product_id}>
                       <td>{l.name}</td>
-                      <td className="num">{l.quantity}</td>
+                      <td className="num">
+                        <div className="qty-step">
+                          <button type="button" className="step" onClick={() => setLineQty(l.product_id, l.quantity - 1)}
+                            aria-label={l.quantity === 1 ? `Remove ${l.name}` : `One less ${l.name}`}><Minus size={16} aria-hidden="true" /></button>
+                          <input type="number" min="1" step="1" inputMode="numeric" value={l.quantity} aria-label={`Quantity of ${l.name}`}
+                            onChange={(e) => e.target.value !== '' && setLineQty(l.product_id, Number(e.target.value))} />
+                          <button type="button" className="step" onClick={() => setLineQty(l.product_id, l.quantity + 1)}
+                            aria-label={`One more ${l.name}`}><Plus size={16} aria-hidden="true" /></button>
+                        </div>
+                      </td>
                       <td className="num">{money(l.price)}</td>
                       <td className="num">{money(p ? p.discounted_amount : l.price * l.quantity)}</td>
                       <td><button type="button" className="icon-btn remove" onClick={() => removeLine(l.product_id)} aria-label={`Remove ${l.name}`}><X size={18} aria-hidden="true" /></button></td>
