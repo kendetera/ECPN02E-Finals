@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Search, ShoppingCart, X } from 'lucide-react';
+import { Minus, Plus, Search, ShoppingCart, X } from 'lucide-react';
 import { api, peso } from '../api.js';
 import Modal from '../components/Modal.jsx';
 import PageHead from '../components/PageHead.jsx';
@@ -72,6 +72,13 @@ export default function Pos() {
     invalidate();
   };
 
+  // Change a cart line's quantity in place; going below 1 removes the line.
+  const setLineQty = (id, quantity) => {
+    if (!Number.isInteger(quantity)) return;
+    setCart((c) => (quantity < 1 ? c.filter((l) => l.product_id !== id) : c.map((l) => (l.product_id === id ? { ...l, quantity } : l))));
+    invalidate();
+  };
+
   // ENTER: finish keypad arithmetic in the active field, then price the order with its discount.
   const enter = () => {
     if (target === 'cash' && /[-+*/]/.test(cash)) {
@@ -140,6 +147,9 @@ export default function Pos() {
     <section>
       <PageHead title="POS">SukiMart store: pick an item, Add to cart, choose a discount, ENTER, then Calculate Change and Save.</PageHead>
 
+      <div className="pos-layout">
+      {/* Left: the catalogue, where every sale starts */}
+      <div className="pos-catalog">
       <div className="pos-search">
         <button type="button" onClick={searchProduct}><Search size={18} aria-hidden="true" /> Search</button>
         <select value={picked} onChange={(e) => setPicked(e.target.value)} aria-label="Select product">
@@ -167,8 +177,10 @@ export default function Pos() {
           </button>
         ))}
       </div>
+      </div>
 
-      <div className="pos-order">
+      {/* Right: the order ticket, in task order (details and cart, then discount, keypad, payment) */}
+      <aside className="pos-order" aria-label="Order">
         <div className="card order-details">
           <h2>Order Details</h2>
           <div className="od-grid">
@@ -207,7 +219,16 @@ export default function Pos() {
                   return (
                     <tr key={l.product_id}>
                       <td>{l.name}</td>
-                      <td className="num">{l.quantity}</td>
+                      <td className="num">
+                        <div className="qty-step">
+                          <button type="button" className="step" onClick={() => setLineQty(l.product_id, l.quantity - 1)}
+                            aria-label={l.quantity === 1 ? `Remove ${l.name}` : `One less ${l.name}`}><Minus size={16} aria-hidden="true" /></button>
+                          <input type="number" min="1" step="1" inputMode="numeric" value={l.quantity} aria-label={`Quantity of ${l.name}`}
+                            onChange={(e) => e.target.value !== '' && setLineQty(l.product_id, Number(e.target.value))} />
+                          <button type="button" className="step" onClick={() => setLineQty(l.product_id, l.quantity + 1)}
+                            aria-label={`One more ${l.name}`}><Plus size={16} aria-hidden="true" /></button>
+                        </div>
+                      </td>
                       <td className="num">{money(l.price)}</td>
                       <td className="num">{money(p ? p.discounted_amount : l.price * l.quantity)}</td>
                       <td><button type="button" className="icon-btn remove" onClick={() => removeLine(l.product_id)} aria-label={`Remove ${l.name}`}><X size={18} aria-hidden="true" /></button></td>
@@ -248,6 +269,7 @@ export default function Pos() {
           {saleNo !== null && <p className="note">Saved as Sale ID {saleNo}. Change the order and press Update, or New for the next customer.</p>}
           {error && <p className="error" role="alert">{error}</p>}
         </div>
+      </aside>
       </div>
       <Modal message={popup} onClose={() => setPopup('')} />
     </section>

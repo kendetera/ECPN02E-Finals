@@ -55,9 +55,9 @@ test('a full cut-off: incomes, gross, deductions, total and net', () => {
   assert.equal(r.sss_contribution, 2110);   // under 14,250
   assert.equal(r.philhealth_contribution, 700);
   assert.equal(r.pagibig_contribution, 200);
-  assert.equal(r.income_tax, 537.5);        // ₱336k a year → 15% of ₱86k = 12,900 → ÷24
-  assert.equal(r.total_deductions, 5047.5); // 2,110 + 700 + 200 + 537.50 + loans 1,500
-  assert.equal(r.net_income, 8952.5);
+  assert.equal(r.income_tax, 86);           // taxable 14,000 − 2,110 − 700 − 200 = 10,990 → ₱263,760 a year → 15% of 13,760 = 2,064 → ÷24
+  assert.equal(r.total_deductions, 4596);   // 2,110 + 700 + 200 + 86 + loans 1,500
+  assert.equal(r.net_income, 9404);
 });
 
 test('blank or non-numeric fields count as zero', () => {
@@ -65,4 +65,10 @@ test('blank or non-numeric fields count as zero', () => {
   assert.equal(r.gross_income, 0);
   assert.equal(r.sss_contribution, 760);
   assert.equal(r.net_income, -(760 + 500 + 200));
+});
+
+test('tax is on gross less SSS, PhilHealth and Pag-IBIG (BIR treats them as tax-exempt)', () => {
+  const r = computePayroll({ basic_rate: '250', basic_hours: '100' }); // gross 25,000
+  // 25,000 − 3,780 − 1,250 − 200 = 19,770 a cut-off → ₱474,480 a year → 22,500 + 20% of 74,480 = 37,396 → ÷24
+  assert.equal(r.income_tax, 1558.17);
 });
