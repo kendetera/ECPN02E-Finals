@@ -6,7 +6,12 @@ import { ROLES } from '../roles.js';
 
 export default function authRoutes(store) {
   const router = Router();
-  const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 });
+  const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    handler: (_req, res) =>
+      res.status(429).json({ error: 'Too many login attempts. Wait 15 minutes, then try again.' }),
+  });
 
   router.post('/login', loginLimiter, async (req, res) => {
     const { username, password } = req.body ?? {};

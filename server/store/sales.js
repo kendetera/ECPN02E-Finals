@@ -2,6 +2,11 @@ import { findProduct } from '../../shared/catalog.js';
 import { discountFor, priceOrder, changeFor } from '../../shared/pos.js';
 import { matches } from './employees.js';
 
+// Limits that keep every amount inside the database's numeric range.
+export const MAX_LINES = 120;    // more than every product in the catalogue
+export const MAX_QTY = 9999;
+export const MAX_CASH = 10000000;
+
 // Prices a POS order from the catalogue (never from browser-sent prices).
 // Returns { sale, items } ready to store, or { error }.
 export function buildSale(body, cashier) {
@@ -9,18 +14,22 @@ export function buildSale(body, cashier) {
   if (!discount) return { error: 'Pick an Order Discount Option' };
   const requested = Array.isArray(body?.items) ? body.items : [];
   if (!requested.length) return { error: 'The cart is empty' };
+  if (requested.length > MAX_LINES) return { error: `A sale can have at most ${MAX_LINES} different items` };
 
   const lines = [];
   for (const it of requested) {
     const product = findProduct(it?.product_id);
     const quantity = Number(it?.quantity);
     if (!product) return { error: 'An item in the cart is not in the catalogue' };
-    if (!Number.isInteger(quantity) || quantity < 1) return { error: `Quantity for ${product.name} must be a whole number of at least 1` };
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+      return { error: `Quantity for ${product.name} must be a whole number from 1 to ${MAX_QTY}` };
+    }
     lines.push({ product_id: product.id, product_name: product.name, product_price: product.price, price: product.price, quantity });
   }
 
   const order = priceOrder(lines, discount.key);
   const cash = Number(body?.cash);
+  if (Number.isFinite(cash) && cash > MAX_CASH) return { error: `Cash Given is too large (max ₱${MAX_CASH.toLocaleString('en-PH')})` };
   if (!Number.isFinite(cash) || cash < order.total_discounted) {
     return { error: 'Cash Given is less than the Total Discounted Amount' };
   }

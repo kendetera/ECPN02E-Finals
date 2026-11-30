@@ -43,7 +43,7 @@ export const PayrollReport = () => (
       { label: 'Net Income', num: true, render: (r) => peso(r.net_income) },
       { label: 'Paydate', render: (r) => r.paydate },
     ]}
-    footer={(rows) => <>Total net income: <strong>{peso(rows.reduce((s, r) => s + Number(r.net_income), 0))}</strong></>}
+    footer={({ summary }) => <>Total net income (all pages): <strong>{peso(summary.total_net_income)}</strong></>}
   />
 );
 
@@ -66,8 +66,8 @@ export const SalesReport = () => (
       { label: 'Change', num: true, render: (r) => peso(r.change) },
       { label: 'Sale ID', code: true, num: true, render: (r) => r.sale_no },
     ]}
-    footer={(rows) => (
-      <>{new Set(rows.map((r) => r.sale_no)).size} sales · Total sold: <strong>{peso(rows.reduce((s, r) => s + Number(r.discounted_amount), 0))}</strong></>
+    footer={({ summary }) => (
+      <>{summary.sales.toLocaleString('en-PH')} sales · Total sold (all pages): <strong>{peso(summary.total_sold)}</strong></>
     )}
   />
 );

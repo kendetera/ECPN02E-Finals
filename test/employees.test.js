@@ -44,11 +44,11 @@ test('Employee Number, First and Last Name are required', async () => {
 test('Employee Report finds by Employee Number or part of a name', async () => {
   await app.call('/api/employees', { method: 'POST', body: { ...maria, employee_number: '12345', first_name: 'Jun', last_name: 'Cruz' }, cookie: admin });
   const byNumber = await app.call('/api/employees?q=1000', { cookie: admin });
-  assert.deepEqual(byNumber.data.map((e) => e.employee_number), ['10001000']);
+  assert.deepEqual(byNumber.data.rows.map((e) => e.employee_number), ['10001000']);
   const byName = await app.call('/api/employees?q=cru', { cookie: admin });
-  assert.deepEqual(byName.data.map((e) => e.employee_number), ['12345']);
+  assert.deepEqual(byName.data.rows.map((e) => e.employee_number), ['12345']);
   const all = await app.call('/api/employees', { cookie: admin });
-  assert.equal(all.data.length, 2);
+  assert.equal(all.data.total, 2);
 });
 
 test('Search Employee loads one employee by exact number', async () => {

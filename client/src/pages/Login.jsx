@@ -4,7 +4,7 @@ import { useAuth } from '../auth.jsx';
 import Modal from '../components/Modal.jsx';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, notice } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -33,12 +33,13 @@ export default function Login() {
         </div>
         <label className="field">
           <span>Username</span>
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
+          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required maxLength={40} />
         </label>
         <label className="field">
           <span>Password</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
+        {notice && !error && <p className="note" role="status">{notice}</p>}
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn primary block" disabled={busy}>
           <LogIn size={18} aria-hidden="true" />

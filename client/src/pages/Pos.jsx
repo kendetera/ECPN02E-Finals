@@ -7,6 +7,7 @@ import { CATEGORIES, PRODUCTS, findProduct } from '../../../shared/catalog.js';
 import { DISCOUNTS, priceOrder, changeFor, evaluate } from '../../../shared/pos.js';
 
 const money = (n) => (n === null || n === undefined || n === '' ? '' : Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const MAX_QTY = 9999; // same limit as the server (server/store/sales.js)
 const KEYS = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', '0', '.', 'C', '+'];
 
 // POS (project brief "Store" pages): the five prelim stores as tabs, an order cart,
@@ -52,6 +53,8 @@ export default function Pos() {
     if (!product) return setError('Pick a product from the photos or the dropdown.');
     const q = evaluate(qty);
     if (!Number.isInteger(q) || q < 1) return setError('Quantity must be a whole number of at least 1.');
+    const inCart = cart.find((l) => l.product_id === product.id)?.quantity ?? 0;
+    if (q + inCart > MAX_QTY) return setError(`At most ${MAX_QTY.toLocaleString('en-PH')} of one item per sale.`);
     setError('');
     setCart((c) => {
       const existing = c.find((l) => l.product_id === product.id);

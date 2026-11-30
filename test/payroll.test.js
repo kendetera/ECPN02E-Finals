@@ -69,9 +69,9 @@ test('Search loads an existing payroll for the paydate', async () => {
 
 test('Payroll Report lists by Employee Number or name, newest paydate first', async () => {
   const r = await app.call('/api/payroll?q=doct', { cookie: admin });
-  assert.deepEqual(r.data.map((p) => p.paydate), ['2026-12-15', '2026-11-30']);
+  assert.deepEqual(r.data.rows.map((p) => p.paydate), ['2026-12-15', '2026-11-30']);
   const none = await app.call('/api/payroll?q=zzz', { cookie: admin });
-  assert.equal(none.data.length, 0);
+  assert.equal(none.data.total, 0);
 });
 
 test('a cashier cannot run payroll', async () => {

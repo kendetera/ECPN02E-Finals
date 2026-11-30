@@ -3,8 +3,39 @@ import { randomUUID } from 'node:crypto';
 import { requireAuth, requirePage } from '../auth.js';
 import { canAccess } from '../roles.js';
 import { EMPLOYEE_FIELDS, REQUIRED_EMPLOYEE_FIELDS, DuplicateError } from '../store/employees.js';
+import { checks, firstError } from '../validate.js';
+import { paginate } from '../paginate.js';
 
 const LABELS = { employee_number: 'Employee Number', first_name: 'First Name', last_name: 'Last Name' };
+
+// Limits match the maxLength on the Employee Registration page.
+const EMPLOYEE_RULES = {
+  employee_number: checks.code('Employee Number', 20),
+  first_name: checks.text('First Name', 60),
+  middle_name: checks.text('Middle Name', 60),
+  last_name: checks.text('Last Name', 60),
+  suffix: checks.text('Suffix', 10),
+  birthdate: checks.date('Date of Birth', { past: true }),
+  gender: checks.text('Gender', 20),
+  nationality: checks.text('Nationality', 40),
+  civil_status: checks.text('Civil Status', 30),
+  department: checks.text('Department', 80),
+  designation: checks.text('Designation', 80),
+  qualified_dep_status: checks.text('Qualified Dep. Status', 20),
+  employee_status: checks.text('Employee Status', 30),
+  paydate: checks.date('Paydate'),
+  contact_no: checks.text('Contact No.', 30),
+  email: checks.email('Email'),
+  social_media_type: checks.text('Other (Social Media)', 30),
+  social_media_account: checks.text('Social Media Account ID/No.', 100),
+  address_line1: checks.text('Address Line 1', 150),
+  address_line2: checks.text('Address Line 2', 150),
+  city: checks.text('City/Municipality', 80),
+  province: checks.text('State/Province', 80),
+  country: checks.text('Country', 60),
+  zip_code: checks.text('Zip Code', 10),
+  picture_path: checks.text('Picture Path', 500),
+};
 
 // Pages that may look employees up (Employee Report, and the Search on Payroll / User Account).
 const canReadEmployees = (req, res, next) =>
@@ -21,12 +52,16 @@ export default function employeeRoutes(store) {
     const row = {};
     for (const f of EMPLOYEE_FIELDS) {
       const v = req.body?.[f];
-      row[f] = typeof v === 'string' ? (v.trim() === '' ? null : v.trim()) : (v ?? null);
+      // Only plain text or numbers are accepted; anything else counts as blank.
+      const s = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
+      row[f] = s === '' ? null : s;
     }
     const missing = REQUIRED_EMPLOYEE_FIELDS.filter((f) => !row[f]);
     if (missing.length) {
       return res.status(400).json({ error: `Fill in: ${missing.map((f) => LABELS[f]).join(', ')}` });
     }
+    const invalid = firstError(row, EMPLOYEE_RULES);
+    if (invalid) return res.status(400).json({ error: invalid });
     try {
       const saved = await store.employees.create(row);
       res.json({ ok: true, id: saved.id, employee_number: saved.employee_number });
@@ -52,7 +87,7 @@ export default function employeeRoutes(store) {
 
   // Employee Report: search by Employee Number or part of a name.
   router.get('/', canReadEmployees, async (req, res) => {
-    res.json(await store.employees.search(req.query.q));
+    res.json(paginate(await store.employees.search(req.query.q), req.query));
   });
 
   // Search Employee (Payroll, User Account): exact Employee Number.

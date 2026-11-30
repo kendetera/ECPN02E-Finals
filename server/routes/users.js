@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { requireAuth, requirePage } from '../auth.js';
 import { ROLE_NAMES } from '../roles.js';
 import { DuplicateError } from '../store/employees.js';
+import { paginate } from '../paginate.js';
 
 const STATUSES = ['Active', 'Inactive'];
 
@@ -21,7 +22,7 @@ export default function userRoutes(store) {
   // User Account Report: username, name, user type, status, employee number.
   router.get('/', requirePage('user-report'), async (req, res) => {
     const rows = await store.users.search(req.query.q);
-    res.json(rows.map((u) => ({ ...publicUser(u), employee: u.employee ?? null })));
+    res.json(paginate(rows.map((u) => ({ ...publicUser(u), employee: u.employee ?? null })), req.query));
   });
 
   // Search on the User Account page: by Employee Number or by Username.

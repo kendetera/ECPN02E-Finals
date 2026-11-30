@@ -34,8 +34,15 @@ export function createApp({ store }) {
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 
   app.use((err, _req, res, _next) => {
+    // Problems with the request itself are the sender's, not the server's.
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'The request could not be read. Reload the page and try again.' });
+    }
+    if (err.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'That is too much data to send at once.' });
+    }
     console.error(err);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Something went wrong on the server. Try again; if it keeps happening, tell the admin.' });
   });
   return app;
 }

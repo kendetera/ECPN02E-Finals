@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { requireAuth, requirePage } from '../auth.js';
 import { buildSale, toReportRows } from '../store/sales.js';
+import { paginate } from '../paginate.js';
+import { round2 } from '../../shared/payroll.js';
 
 export default function salesRoutes(store) {
   const router = Router();
@@ -27,7 +29,13 @@ export default function salesRoutes(store) {
 
   // POS Sales Report: one row per item; search by Sale ID or product name.
   router.get('/', requirePage('sales-report'), async (req, res) => {
-    res.json(toReportRows(await store.sales.all(), req.query.q));
+    const rows = toReportRows(await store.sales.all(), req.query.q);
+    // Footer totals cover every matching row, not just the page shown.
+    const summary = {
+      sales: new Set(rows.map((r) => r.sale_no)).size,
+      total_sold: round2(rows.reduce((s, r) => s + Number(r.discounted_amount), 0)),
+    };
+    res.json(paginate(rows, req.query, summary));
   });
 
   return router;
