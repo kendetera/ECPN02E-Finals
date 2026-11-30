@@ -198,7 +198,9 @@ input[type='date']:invalid::-webkit-datetime-edit, input[type='date'][value='']:
 /* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
-th, td { text-align: left; padding: 11px var(--s3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+th, td { text-align: left; padding: 11px var(--s2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+/* Headers may wrap ("HONORARIUM INCOME") so wide reports fit; cell values stay on one line. */
+th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
 table.compact th, table.compact td { padding-left: 0; padding-right: var(--s2); }
 table.compact th:last-child, table.compact td:last-child { padding-right: 0; }
 th { font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-size: 0.75rem; background: var(--tile); position: sticky; top: 0; }
@@ -397,7 +399,7 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .pos-tabs .tab.on { background: var(--ox); color: #fff; border-color: var(--ox); }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--gap); background: var(--line); border: var(--gap) solid var(--line); border-radius: var(--radius); }
 .product { display: grid; gap: var(--s1); align-content: start; justify-items: stretch; padding: var(--s1); min-height: 0; border: 0; border-radius: 0; background: var(--tile); color: var(--ink); text-align: center; font-weight: 600; font-size: 0.8125rem; }
-.product img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.product img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 .product-name { display: grid; gap: 2px; }
 .product strong { display: block; color: var(--ox); white-space: nowrap; }
 .product:hover:not(:disabled) { background: #fff; border: 0; }
@@ -447,3 +449,6 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .qty-step .step:hover:not(:disabled) { background: #fff; border-color: var(--slate); }
 .qty-step input { width: 48px; min-height: 32px; padding: 0 4px; text-align: center; -moz-appearance: textfield; }
 .qty-step input::-webkit-outer-spin-button, .qty-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Text links in panel headers get a comfortable tap area without changing their look */
+a.link { display: inline-block; padding-block: 10px; margin-block: -10px; }

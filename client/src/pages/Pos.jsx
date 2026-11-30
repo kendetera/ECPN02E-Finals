@@ -172,7 +172,7 @@ export default function Pos() {
           <button key={p.id} id={`tile-${p.id}`} type="button"
             className={`product${product?.id === p.id ? ' picked' : ''}`}
             onClick={() => choose({ ...p, category: shown.key })}>
-            <img src={p.image} alt="" loading="lazy" />
+            <img src={p.image} alt="" loading="lazy" width="256" height="256" />
             <span className="product-name">{p.name} <strong>{peso(p.price)}</strong></span>
           </button>
         ))}
@@ -254,7 +254,8 @@ export default function Pos() {
           <div className="pos-buttons">
             <button type="button" onClick={calculateChange}>Calculate Change</button>
             <button type="button" className="secondary" onClick={newOrder}>New</button>
-            <button type="button" onClick={() => send('POST')} disabled={busy || saleNo !== null}>Save</button>
+            <button type="button" onClick={() => send('POST')} disabled={busy || saleNo !== null || change === null}
+              title={change === null ? 'Press ENTER, then Calculate Change, to enable Save' : undefined}>Save</button>
             <button type="button" onClick={() => send('PUT')} disabled={busy || saleNo === null}>Update</button>
           </div>
           <div className="keypad" aria-label={`Keypad, typing into ${target === 'cash' ? 'Cash Given' : 'Quantity'}`}>
