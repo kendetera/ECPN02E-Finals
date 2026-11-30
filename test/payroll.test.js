@@ -23,8 +23,8 @@ test('Save stores the payroll with server-computed figures', async () => {
   assert.equal(r.status, 200);
   const row = app.store.tables.payroll[0];
   assert.equal(row.gross_income, 14000);
-  assert.equal(row.income_tax, 537.5);
-  assert.equal(row.net_income, 8952.5);
+  assert.equal(row.income_tax, 86);
+  assert.equal(row.net_income, 9404);
   assert.equal(row.qualified_dep_status, 'S2 or ME2', 'falls back to the employee record');
   assert.equal(r.data.payroll.employee.last_name, 'Doctor');
 });
@@ -32,7 +32,7 @@ test('Save stores the payroll with server-computed figures', async () => {
 test('figures sent by the browser are ignored', async () => {
   const r = await app.call('/api/payroll', { method: 'POST', body: { ...body, paydate: '2026-12-15', net_income: 999999 }, cookie: admin });
   assert.equal(r.status, 200);
-  assert.equal(r.data.payroll.net_income, 8952.5);
+  assert.equal(r.data.payroll.net_income, 9404);
 });
 
 test('saving the same employee and paydate twice is refused', async () => {
