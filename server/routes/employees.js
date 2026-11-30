@@ -4,6 +4,7 @@ import { requireAuth, requirePage } from '../auth.js';
 import { canAccess } from '../roles.js';
 import { EMPLOYEE_FIELDS, REQUIRED_EMPLOYEE_FIELDS, DuplicateError } from '../store/employees.js';
 import { checks, firstError } from '../validate.js';
+import { paginate } from '../paginate.js';
 
 const LABELS = { employee_number: 'Employee Number', first_name: 'First Name', last_name: 'Last Name' };
 
@@ -86,7 +87,7 @@ export default function employeeRoutes(store) {
 
   // Employee Report: search by Employee Number or part of a name.
   router.get('/', canReadEmployees, async (req, res) => {
-    res.json(await store.employees.search(req.query.q));
+    res.json(paginate(await store.employees.search(req.query.q), req.query));
   });
 
   // Search Employee (Payroll, User Account): exact Employee Number.

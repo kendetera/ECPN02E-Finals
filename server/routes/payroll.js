@@ -3,6 +3,8 @@ import { requireAuth, requirePage } from '../auth.js';
 import { DuplicateError } from '../store/employees.js';
 import { buildPayrollRow } from '../store/payroll.js';
 import { checks, firstError, isRealDate } from '../validate.js';
+import { paginate } from '../paginate.js';
+import { round2 } from '../../shared/payroll.js';
 
 
 // Caps keep every computed figure inside the database's ₱9,999,999,999.99 limit.
@@ -78,7 +80,10 @@ export default function payrollRoutes(store) {
 
   // Payroll Report: search by Employee Number or part of a name.
   router.get('/', requirePage('payroll-report'), async (req, res) => {
-    res.json(await store.payroll.search(req.query.q));
+    const rows = await store.payroll.search(req.query.q);
+    // The footer total covers every matching payroll, not just the page shown.
+    const totalNet = round2(rows.reduce((s, p) => s + Number(p.net_income), 0));
+    res.json(paginate(rows, req.query, { total_net_income: totalNet }));
   });
 
   return router;

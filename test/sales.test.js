@@ -58,12 +58,12 @@ test('Update re-saves the same Sale ID with the corrected order', async () => {
 
 test('POS Sales Report has one row per item and searches by Sale ID or product', async () => {
   const all = await app.call('/api/sales', { cookie: admin });
-  assert.equal(all.data.length, 3);
-  assert.deepEqual(Object.keys(all.data[0]).sort(), ['cash_given', 'change', 'created_at', 'discount_amount', 'discount_option', 'discounted_amount', 'id', 'product_name', 'product_price', 'quantity', 'sale_no'].sort());
+  assert.equal(all.data.total, 3);
+  assert.deepEqual(Object.keys(all.data.rows[0]).sort(), ['cash_given', 'change', 'created_at', 'discount_amount', 'discount_option', 'discounted_amount', 'id', 'product_name', 'product_price', 'quantity', 'sale_no'].sort());
   const bySale = await app.call('/api/sales?q=1', { cookie: admin });
-  assert.ok(bySale.data.every((r) => String(r.sale_no).includes('1') || r.product_name.includes('1')));
+  assert.ok(bySale.data.rows.every((r) => String(r.sale_no).includes('1') || r.product_name.includes('1')));
   const byProduct = await app.call('/api/sales?q=utensils 3', { cookie: admin });
-  assert.equal(byProduct.data.length, 1);
+  assert.equal(byProduct.data.total, 1);
 });
 
 test('a cashier can sell but not open the sales report', async () => {

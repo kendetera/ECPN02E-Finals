@@ -428,3 +428,13 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
   .pos-buttons { grid-template-columns: repeat(2, 1fr); }
   .products { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Report pager */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); flex-wrap: wrap; margin-top: var(--s2); }
+.pager-count { color: var(--muted); }
+.pager-count strong { color: var(--ink); }
+.pager-controls { display: flex; align-items: center; gap: var(--s1); flex-wrap: wrap; }
+.pager-size { display: inline-flex; align-items: center; gap: var(--s1); font-size: 0.875rem; font-weight: 650; color: var(--muted); }
+.pager-size select { width: auto; min-width: 76px; }
+.pager .icon-only { min-width: 44px; padding: 0; }
+.pager-page { font-weight: 700; padding: 0 var(--s1); white-space: nowrap; }

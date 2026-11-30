@@ -85,8 +85,8 @@ test('Delete removes an account', async () => {
 
 test('User Account Report lists accounts with their employee', async () => {
   const r = await app.call('/api/users?q=adm', { cookie: admin });
-  assert.deepEqual(r.data.map((u) => u.username), ['admin']);
-  assert.equal(r.data[0].password_hash, undefined);
+  assert.deepEqual(r.data.rows.map((u) => u.username), ['admin']);
+  assert.equal(r.data.rows[0].password_hash, undefined);
 });
 
 test('a cashier cannot manage accounts', async () => {
