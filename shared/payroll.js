@@ -38,7 +38,7 @@ export function philhealthContribution(gross) {
 
 export const PAGIBIG_CONTRIBUTION = 200;
 
-// Withholding tax: the cut-off gross is annualised (× 24 cut-offs), run through the
+// Withholding tax: the cut-off taxable income (gross less SSS, PhilHealth, Pag-IBIG) is annualised (× 24 cut-offs), run through the
 // TRAIN brackets, then divided back by 24.
 const TAX_BRACKETS = [
   // [annual income up to, base tax, rate on the excess over `over`, over]
@@ -71,7 +71,8 @@ export function computePayroll(input = {}) {
   const sss = sssContribution(gross);
   const philhealth = philhealthContribution(gross);
   const pagibig = PAGIBIG_CONTRIBUTION;
-  const tax = incomeTax(gross);
+  // BIR: SSS, PhilHealth and Pag-IBIG contributions are tax-exempt, so tax is on what's left.
+  const tax = incomeTax(Math.max(0, gross - sss - philhealth - pagibig));
   const regular = sss + philhealth + pagibig + tax;
   const otherDeductions = OTHER_DEDUCTIONS.reduce((s, k) => s + num(input[k]), 0);
   const total = regular + otherDeductions;
