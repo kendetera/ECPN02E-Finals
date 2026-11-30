@@ -137,6 +137,9 @@ export default function Pos() {
     <section>
       <PageHead title="POS">SukiMart store: pick an item, Add to cart, choose a discount, ENTER, then Calculate Change and Save.</PageHead>
 
+      <div className="pos-layout">
+      {/* Left: the catalogue, where every sale starts */}
+      <div className="pos-catalog">
       <div className="pos-search">
         <button type="button" onClick={searchProduct}><Search size={18} aria-hidden="true" /> Search</button>
         <select value={picked} onChange={(e) => setPicked(e.target.value)} aria-label="Select product">
@@ -164,8 +167,10 @@ export default function Pos() {
           </button>
         ))}
       </div>
+      </div>
 
-      <div className="pos-order">
+      {/* Right: the order ticket, in task order (details and cart, then discount, keypad, payment) */}
+      <aside className="pos-order" aria-label="Order">
         <div className="card order-details">
           <h2>Order Details</h2>
           <div className="od-grid">
@@ -245,6 +250,7 @@ export default function Pos() {
           {saleNo !== null && <p className="note">Saved as Sale ID {saleNo}. Change the order and press Update, or New for the next customer.</p>}
           {error && <p className="error" role="alert">{error}</p>}
         </div>
+      </aside>
       </div>
       <Modal message={popup} onClose={() => setPopup('')} />
     </section>
