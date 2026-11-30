@@ -2,8 +2,29 @@ import { Router } from 'express';
 import { requireAuth, requirePage } from '../auth.js';
 import { DuplicateError } from '../store/employees.js';
 import { buildPayrollRow } from '../store/payroll.js';
+import { checks, firstError, isRealDate } from '../validate.js';
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Caps keep every computed figure inside the database's ₱9,999,999,999.99 limit.
+const RATE_MAX = 100000;   // per hour
+const HOURS_MAX = 744;     // a cut-off can't have more hours than a 31-day month
+const LOAN_MAX = 10000000;
+const PAYROLL_RULES = {
+  paydate: checks.date('Paydate'),
+  qualified_dep_status: checks.text('Qualified Dependents Status', 20),
+  basic_rate: checks.amount('Basic Rate / Hour', RATE_MAX),
+  basic_hours: checks.amount('Basic No. of Hours / Cut Off', HOURS_MAX),
+  honorarium_rate: checks.amount('Honorarium Rate / Hour', RATE_MAX),
+  honorarium_hours: checks.amount('Honorarium No. of Hours / Cut Off', HOURS_MAX),
+  other_rate: checks.amount('Other Rate / Hour', RATE_MAX),
+  other_hours: checks.amount('Other No. of Hours / Cut Off', HOURS_MAX),
+  sss_loan: checks.amount('SSS Loan', LOAN_MAX),
+  pagibig_loan: checks.amount('Pagibig Loan', LOAN_MAX),
+  faculty_savings_deposit: checks.amount('Faculty Savings Deposit', LOAN_MAX),
+  faculty_savings_loan: checks.amount('Faculty Savings Loan', LOAN_MAX),
+  salary_loan: checks.amount('Salary Loan', LOAN_MAX),
+  other_loans: checks.amount('Other Loans', LOAN_MAX),
+};
 
 export default function payrollRoutes(store) {
   const router = Router();
@@ -13,7 +34,9 @@ export default function payrollRoutes(store) {
   const load = async (req, res) => {
     const number = String(req.body?.employee_number ?? '').trim();
     if (!number) return res.status(400).json({ error: 'Search an employee first' }), null;
-    if (!ISO_DATE.test(req.body?.paydate ?? '')) return res.status(400).json({ error: 'Enter the Paydate' }), null;
+    if (!req.body?.paydate) return res.status(400).json({ error: 'Enter the Paydate' }), null;
+    const invalid = firstError(req.body, PAYROLL_RULES);
+    if (invalid) return res.status(400).json({ error: invalid }), null;
     const employee = await store.employees.findByNumber(number);
     if (!employee) return res.status(404).json({ error: `No employee with Employee Number ${number}` }), null;
     return employee;
@@ -49,7 +72,7 @@ export default function payrollRoutes(store) {
   // The saved payroll for an employee and paydate, so Search can load it for Update.
   router.get('/for/:number', requirePage('payroll'), async (req, res) => {
     const employee = await store.employees.findByNumber(req.params.number.trim());
-    if (!employee || !ISO_DATE.test(req.query.paydate ?? '')) return res.json(null);
+    if (!employee || !isRealDate(req.query.paydate)) return res.json(null);
     res.json(await store.payroll.find(employee.id, req.query.paydate));
   });
 
