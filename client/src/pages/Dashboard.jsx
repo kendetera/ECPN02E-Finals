@@ -73,7 +73,7 @@ export default function Dashboard() {
             <div className="week" role="img" aria-label="Sales for the last seven days">
               {(data?.week ?? Array.from({ length: 7 }, () => null)).map((d, i) => (
                 <div key={d?.date ?? i} className={`day${i === 6 ? ' today' : ''}`}>
-                  <span className="day-amount">{d ? wholePeso(d.total) : ''}</span>
+                  <span className="day-amount">{d && d.total > 0 ? wholePeso(d.total) : ''}</span>
                   <div className="day-bar">
                     {d && <i style={{ height: `${(d.total / max) * 100}%` }} />}
                   </div>
