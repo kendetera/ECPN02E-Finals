@@ -211,14 +211,18 @@ export default function Pos() {
           {cart.length === 0 ? (
             <p className="muted cart-empty">No items yet.</p>
           ) : (
+            <div className="cart-scroll">
             <table className="compact cart-table">
-              <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Price</th><th className="num">Amount</th><th><span className="sr-only">Remove</span></th></tr></thead>
+              <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Amount</th><th><span className="sr-only">Remove</span></th></tr></thead>
               <tbody>
                 {cart.map((l) => {
                   const p = priced?.lines.find((x) => x.product_id === l.product_id);
                   return (
                     <tr key={l.product_id}>
-                      <td>{l.name}</td>
+                      <td className="cart-item">
+                        {l.name}
+                        <span className="cart-each">{money(l.price)} each</span>
+                      </td>
                       <td className="num">
                         <div className="qty-step">
                           <button type="button" className="step" onClick={() => setLineQty(l.product_id, l.quantity - 1)}
@@ -229,7 +233,6 @@ export default function Pos() {
                             aria-label={`One more ${l.name}`}><Plus size={16} aria-hidden="true" /></button>
                         </div>
                       </td>
-                      <td className="num">{money(l.price)}</td>
                       <td className="num">{money(p ? p.discounted_amount : l.price * l.quantity)}</td>
                       <td><button type="button" className="icon-btn remove" onClick={() => removeLine(l.product_id)} aria-label={`Remove ${l.name}`}><X size={18} aria-hidden="true" /></button></td>
                     </tr>
@@ -237,6 +240,7 @@ export default function Pos() {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </div>
 

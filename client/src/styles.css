@@ -452,3 +452,15 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 
 /* Text links in panel headers get a comfortable tap area without changing their look */
 a.link { display: inline-block; padding-block: 10px; margin-block: -10px; }
+
+/* ---------- no sideways page scroll ----------
+   Grid and flex children default to "never narrower than their content", which let a wide cart row
+   push the POS order column (and the page) wider than the screen. Let them shrink instead. */
+.pos-layout > *, .pos-order > *, .payroll-cols > *, .dash-row > *, .tiles > * { min-width: 0; }
+.cart-scroll { overflow-x: auto; }
+.cart-table { width: 100%; }
+.cart-table td.cart-item { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.cart-each { display: block; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: lining-nums; }
+.cart-table td, .cart-table th { padding-right: var(--s1); }
+/* Last line of defence: the page itself never scrolls sideways; wide tables scroll inside their own box. */
+html, body { overflow-x: clip; }
