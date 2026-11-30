@@ -142,7 +142,7 @@ input[type='date']:invalid::-webkit-datetime-edit, input[type='date'][value='']:
 .role { font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border-radius: 2px; background: var(--ochre); color: var(--ink); }
 .scrim { display: none; }
 
-.content { padding: var(--s5) var(--s6) var(--s6); min-width: 0; max-width: 1360px; }
+.content { padding: var(--s5) var(--s6) var(--s6); min-width: 0; max-width: 1840px; /* fills the space beside the menu; capped only for very wide monitors */ }
 
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
 .page-head p { color: var(--muted); margin-top: 6px; }
@@ -220,7 +220,7 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .search input[type='date'] { flex: 0 1 170px; }
 
 /* ---------- forms ---------- */
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3) var(--s4); max-width: 920px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3) var(--s4); }
 .span-all { grid-column: 1 / -1; }
 .actions { display: flex; gap: var(--s1); flex-wrap: wrap; }
 .form-grid .actions { padding-top: var(--s3); border-top: 1px solid var(--line); }
@@ -310,7 +310,7 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .login-forgot { justify-self: center; font-size: 0.875rem; }
 
 /* ---------- brief forms ("sheets"): grouped blocks of fields, like the brief's sample pages ---------- */
-.sheet { display: grid; gap: var(--s3); max-width: 1040px; }
+.sheet { display: grid; gap: var(--s3); }
 .sheet-title { font-size: 1rem; font-weight: 800; margin-top: var(--s2); }
 .sheet-block { background: var(--grout); border-radius: var(--radius); padding: var(--s3); }
 .grid { display: grid; gap: var(--s2) var(--s3); align-items: end; }
@@ -337,7 +337,6 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .photo-picker .error { font-size: 0.8125rem; max-width: 136px; }
 
 /* Payroll: two columns like the brief's payroll sheet */
-.payroll { max-width: 1180px; }
 .payroll-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: start; }
 .payroll-col { display: grid; gap: var(--s2); }
 .payroll-id { display: grid; grid-template-columns: 136px 1fr; gap: var(--s3); align-items: start; }
@@ -384,7 +383,6 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
   .payslip-tools { display: none; }
 }
 .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.account { max-width: 1180px; }
 .account-search { margin-bottom: 0; }
 @media (max-width: 1100px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -431,3 +429,4 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
   .pos-buttons { grid-template-columns: repeat(2, 1fr); }
   .products { grid-template-columns: repeat(2, 1fr); }
 }
+.photo-picker button { width: 136px; white-space: nowrap; padding-inline: var(--s1); }
