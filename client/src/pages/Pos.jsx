@@ -208,7 +208,7 @@ export default function Pos() {
                 onChange={(e) => setQty(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addToCart()} />
             </label>
             <Out label="Price" value={product ? amount(product.price) : ''} />
-            <button type="button" className="add-cart secondary" onClick={addToCart} disabled={!product}>
+            <button type="button" className="add-cart" onClick={addToCart} disabled={!product}>
               <ShoppingCart size={18} aria-hidden="true" /> Add to cart
             </button>
           </div>
