@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>SukiMart, concept B: Tile S</title>
+  <!-- 224 square, 48 strokes, 40 counters. Top bar, quarter annulus (R88/r40) top-left,
+       full middle bar, quarter annulus bottom-right, bottom bar. 180-degree symmetric. -->
+  <path d="M240 16V64H104A40 40 0 0 0 64 104H240V152A88 88 0 0 1 152 240H16V192H152A40 40 0 0 0 192 152H16V104A88 88 0 0 1 104 16Z"/>
+</svg>

@@ -116,7 +116,7 @@ components:
 
 **Creative North Star: "The Cement-Tile Floor"**
 
-The store's Machuca-style cement-tile floor is the system. Every panel is a square tile of warm limewash (tile) set into a lighter mortar ground (grout), separated by a visible 4px grout joint and finished with one-pixel rules. An oxblood rail runs down the left like the store's painted wainscot. The floor pattern itself, an ochre-slate-oxblood four-fold medallion, is drawn once in `TileMotif.jsx` and in the `--motif` data URI, and is cropped two ways: a quarter-disc in the corner of ordinary tiles, and the full repeat on exactly one element per screen.
+The store's Machuca-style cement-tile floor is the system. Every panel is a square tile of warm limewash (tile) set into a lighter mortar ground (grout), separated by a visible 4px grout joint and finished with one-pixel rules. An oxblood rail runs down the left like the store's painted wainscot. The floor pattern itself, an ochre-slate-oxblood four-fold medallion, is drawn once in the `--motif` data URI and is cropped two ways: a quarter-disc in the corner of ordinary tiles, and the full repeat on exactly one element per screen.
 
 Density is a working back office's: compact tables, 44px controls, clear labels in the brief's own words. Colour is pigment, not decoration: oxblood is the store's voice and primary action, ochre marks the live or selected thing (today, focus, the active icon), slate carries data. Depth is almost entirely grout and tone; shadows exist only for things that float above the floor (the pop-up and the phone drawer).
 
@@ -137,7 +137,7 @@ Fired-pigment palette: three earth pigments on a warm limewash floor, with ink-d
 - **Oxblood** (`oxblood`): the sidebar rail and phone top bar, primary buttons, the 3px frame around the patterned element, receipt codes, link text, the big sales figure, and the medallion of the motif. Hover deepens to **Oxblood Deep**; the active nav item and icon-button hover lighten to **Oxblood Lit**.
 
 ### Secondary
-- **Ochre** (`ochre`): the live or selected thing only. Today's bar in the week chart, the focus outline and focus glow (`rgb(201 138 43 / .35)`), the active nav icon, the `Mart` in the wordmark, the role chip, text selection, the quarter-disc of the motif. **Ochre Ink** (`ochre-ink`) is its text-safe darker form.
+- **Ochre** (`ochre`): the live or selected thing only. Today's bar in the week chart, the focus outline and focus glow (`rgb(201 138 43 / .35)`), the active nav icon, the corner discs, centre dot and diamond i-dot of the logo, the role chip, text selection, the quarter-disc of the motif. **Ochre Ink** (`ochre-ink`) is its text-safe darker form.
 
 ### Tertiary
 - **Slate** (`slate`): data. Every non-today bar in the week chart, the arc ring of the motif, and the border of secondary buttons on hover. **Slate Soft** is its pale tint.
@@ -205,7 +205,7 @@ The floor is flat. Depth comes from the grout joint, the tile-to-grout tone step
 
 ## Shapes
 
-Square and laid. Corners are at most 3px (`rounded.tile`) on tiles, buttons, inputs and nav items; 2px (`rounded.hairline`) on the role chip, wordmark motif and the tops of chart bars; POS product tiles are fully square inside their grout. Borders are the 4px grout joint around tile groups and panels, and one-pixel line rules inside them. The only circles are the motif's own discs and arcs and the 56px modal status icon.
+Square and laid. Corners are at most 3px (`rounded.tile`) on tiles, buttons, inputs and nav items; 2px (`rounded.hairline`) on the role chip and the tops of chart bars; POS product tiles are fully square inside their grout. Borders are the 4px grout joint around tile groups and panels, and one-pixel line rules inside them. The only circles are the motif's own discs and arcs and the 56px modal status icon.
 
 The motif is a single 200-unit drawing: four ochre quarter-discs with slate arcs in the corners, an oxblood ring and diamond medallion with a tile-coloured inner diamond and ochre centre, and four slate petals. Ordinary tiles show only a 40px top-right quarter (ochre disc to 21px, slate arc at 28–30px), drawn in CSS gradients.
 
@@ -247,11 +247,11 @@ Solid, square-shouldered, 44px tall.
 - **Error:** danger text at 600.
 
 ### Navigation
-- **Rail:** oxblood, 264px, sticky full height. Wordmark (Suki in white, Mart in ochre, 1.5rem 800) with the corner motif at 28px.
+- **Rail:** oxblood, 264px, sticky full height. The reversed horizontal logo (`brand/logo`, cream tile and name, ochre accents) at 52px tall, its tile aligned with the nav labels.
 - **Groups:** Forms / Reports / Admin headings in on-oxblood-muted small caps.
 - **Links:** 42px, 0.9375rem 550, on-oxblood at 82% opacity with an 18px Lucide line icon; hover full opacity on a 7% white wash; active oxblood-lit fill, white 750 text, ochre icon.
 - **Foot:** username, role chip, and an outlined Log out button over a 14% white rule.
-- **Mobile:** 60px oxblood top bar with wordmark and menu button; the rail slides in from the left (280ms, `cubic-bezier(.16, 1, .3, 1)`) over an ink scrim.
+- **Mobile:** 60px oxblood top bar with the reversed logo at 40px and the menu button; the rail slides in from the left (280ms, `cubic-bezier(.16, 1, .3, 1)`) over an ink scrim.
 
 ### Tables
 Compact report tables on a tile well: 0.875rem, 11px × 16px cells, one-pixel line rules, sticky uppercase muted headers, white row hover, receipt and record codes in oxblood 700, numeric columns right-aligned.

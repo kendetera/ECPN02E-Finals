@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>SukiMart, concept A: Floor Tile</title>
+  <!-- 224 tile on a 256 canvas. Concave square: corners cut by r72 arcs centred on the tile corners.
+       Diamond hole (half-diagonal 60) with a r20 centre dot. Corner quarter-discs r48 leave a 24 joint. -->
+  <path fill-rule="evenodd" d="M88 16H168A72 72 0 0 0 240 88V168A72 72 0 0 0 168 240H88A72 72 0 0 0 16 168V88A72 72 0 0 0 88 16ZM128 68L68 128L128 188L188 128Z"/>
+  <circle cx="128" cy="128" r="20"/>
+  <path d="M16 16H64A48 48 0 0 1 16 64Z"/>
+  <path d="M240 16V64A48 48 0 0 1 192 16Z"/>
+  <path d="M240 240H192A48 48 0 0 1 240 192Z"/>
+  <path d="M16 240V192A48 48 0 0 1 64 240Z"/>
+</svg>

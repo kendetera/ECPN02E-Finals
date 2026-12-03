@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { PAGES } from '../pages.js';
-import TileMotif from './TileMotif.jsx';
+import logoReversed from '../assets/logo/sukimart-horizontal-reversed.svg';
 
 export default function Layout() {
   const { user, logout, can } = useAuth();
@@ -56,8 +56,7 @@ export default function Layout() {
 function Brand() {
   return (
     <div className="brand">
-      <TileMotif variant="corner" size={28} />
-      <span>Suki<b>Mart</b></span>
+      <img className="brand-logo" src={logoReversed} alt="SukiMart" width="923" height="256" />
     </div>
   );
 }

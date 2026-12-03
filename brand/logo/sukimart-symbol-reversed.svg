@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>SukiMart symbol (reversed, for dark backgrounds)</title>
+  <path fill="#f3efe7" fill-rule="evenodd" d="M88 16H168A72 72 0 0 0 240 88V168A72 72 0 0 0 168 240H88A72 72 0 0 0 16 168V88A72 72 0 0 0 88 16ZM128 65L65 128L128 191L191 128Z"/><path fill="#c98a2b" d="M16 16H61A45 45 0 0 1 16 61ZM240 16V61A45 45 0 0 1 195 16ZM240 240H195A45 45 0 0 1 240 195ZM16 240V195A45 45 0 0 1 61 240Z"/><circle fill="#c98a2b" cx="128" cy="128" r="20"/>
+</svg>

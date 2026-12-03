@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import Modal from '../components/Modal.jsx';
+import logo from '../assets/logo/sukimart-horizontal.svg';
 
 export default function Login() {
   const { login, notice } = useAuth();
@@ -28,7 +29,7 @@ export default function Login() {
     <div className="login-page">
       <form className="login-tile patterned" onSubmit={submit}>
         <div className="login-head">
-          <h1>Suki<b>Mart</b></h1>
+          <h1><img className="login-logo" src={logo} alt="SukiMart" width="923" height="256" /></h1>
           <p>Store back office</p>
         </div>
         <label className="field">

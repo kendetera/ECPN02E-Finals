@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>SukiMart, concept C: Tile i-dot (small-size symbol)</title>
+  <!-- The wordmark's i-dot on its own: diamond (half-diagonal 108, overshoot past the 224 square
+       for optical size), diamond hole half-diagonal 52, centre dot r20. -->
+  <path fill-rule="evenodd" d="M128 20L236 128L128 236L20 128ZM128 76L76 128L128 180L180 128Z"/>
+  <circle cx="128" cy="128" r="20"/>
+</svg>
