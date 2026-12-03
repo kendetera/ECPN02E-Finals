@@ -1,0 +1,36 @@
+{
+  "brand": "SukiMart",
+  "tagline": "Your neighbourhood store",
+  "brief": "The logo for SukiMart, a fictional Filipino neighbourhood grocery. It should feel warm, neighbourly, dependable and crafted, carry the Machuca cement-tile look of the store's system, and avoid the category's carts, bags, baskets and price tags.",
+  "adjectives": ["warm", "neighbourly", "dependable", "crafted"],
+  "criteria": "Success: unmistakably SukiMart's own, readable at 16 px, works in one colour and reversed, belongs with the oxblood, ochre and slate tile system.",
+  "industry": "retail",
+  "nav": ["Home", "POS", "Reports"],
+  "brand_color": "#7a2a26",
+  "tile_color": "#7a2a26",
+  "greyscale": false,
+  "designer": "ECPN02E finals",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Floor Tile + Tile i-dot",
+      "symbol": "../sukimart-symbol.svg",
+      "lockup": "../sukimart-horizontal.svg",
+      "symbol_on_tile": "../sukimart-symbol-reversed.svg",
+      "lockup_on_dark": "../sukimart-horizontal-reversed.svg",
+      "idea": "One Machuca cement tile, the floor every suki has walked on, beside a wordmark whose i is dotted with the tile's diamond.",
+      "rationale": [
+        "Grows straight out of the tile system the whole app already uses",
+        "The ochre diamond ties the name to the symbol in one small, ownable detail",
+        "A small-size cut keeps the tile readable as a 16 px favicon",
+        "No carts, bags or price tags: nothing a rival store already owns"
+      ]
+    }
+  ],
+  "recommendation": "Floor Tile with the Tile i-dot wordmark: the tile carries the store's character, the wordmark stays quiet and legible, and the diamond links the two.",
+  "next_steps": [
+    "Use the favicon and web icons in the live site",
+    "Swap the sidebar and login wordmark for the outlined lockup",
+    "Run a trademark search before any real-world use"
+  ]
+}
