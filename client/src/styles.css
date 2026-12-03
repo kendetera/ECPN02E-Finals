@@ -176,7 +176,7 @@ input[type='date']:invalid::-webkit-datetime-edit, input[type='date'][value='']:
 /* every panel is a tile set in a 4px grout frame, with the quarter motif in its corner */
 .panel, .card, .table-wrap { position: relative; background: var(--tile); border: var(--gap) solid var(--line); border-radius: var(--radius); }
 .panel, .card { padding: var(--s4); }
-.panel::after, .card::after {
+.panel::after, .card::after, .login-side::after {
   content: ''; position: absolute; top: 0; right: 0; width: 40px; height: 40px; pointer-events: none;
   background: radial-gradient(circle at 100% 0, var(--ochre) 0 21px, transparent 22px),
               radial-gradient(circle at 100% 0, transparent 0 27px, var(--slate) 28px 30px, transparent 31px);
@@ -246,14 +246,34 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .modal .actions > * { flex: 1; }
 
 /* ---------- login ---------- */
-.login-page { min-height: 100vh; display: grid; place-items: center; padding: var(--s3); background: var(--grout); }
-.login-tile { width: min(420px, 100%); background: var(--tile); border: var(--gap) solid var(--line); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s3); }
-.login-tile.patterned { padding-top: calc(var(--s5) + 96px) !important; }
-.login-tile.patterned::before { height: 96px; background-size: 96px; }
-.login-head { margin-bottom: var(--s1); }
-.login-head h1 { line-height: 0; }
-.login-logo { display: block; height: 64px; width: auto; margin-left: calc(64px * -16 / 256); }
-.login-head p { color: var(--muted); font-weight: 600; margin-top: 2px; }
+/* Two tiles laid side by side on one grout joint: the store's floor (the screen's one full-pattern
+   element) with the sign plaque set into it, and a plain tile holding the form. */
+.login-page {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 38%);
+  gap: var(--gap); padding: var(--gap); background: var(--line);
+}
+.login-floor {
+  display: grid; place-items: center; padding: var(--s6);
+  /* tiles at floor scale, about two and a half across, centred so a medallion sits behind the plaque */
+  background: var(--motif) repeat center / clamp(300px, 26vw, 480px);
+  box-shadow: inset 0 0 0 3px var(--ox);
+  border-radius: var(--radius);
+}
+.login-plaque {
+  width: min(clamp(360px, 27vw, 480px), 100%);
+  background: var(--ox); color: var(--on-ox);
+  border: var(--gap) solid var(--tile); border-radius: var(--radius);
+  padding: var(--s6) var(--s5); text-align: center;
+}
+.login-plaque h1 { line-height: 0; }
+.plaque-logo { display: block; width: clamp(240px, 18vw, 336px); max-width: 100%; height: auto; margin: 0 auto; }
+
+.login-side { position: relative; display: grid; place-items: center; padding: var(--s6) var(--s5); background: var(--tile); border-radius: var(--radius); }
+.login-form { width: min(clamp(340px, 22vw, 400px), 100%); display: grid; gap: var(--s3); }
+.login-head { margin-bottom: var(--s2); }
+.login-head h2 { font-size: 2.125rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+.login-head p { color: var(--muted); font-weight: 600; margin-top: var(--s1); }
 
 /* ---------- dashboard tiles, simple grid of links ---------- */
 @media (max-width: 1180px) {
@@ -291,7 +311,6 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
   .summary { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .actions > * { flex: 1; }
-  .login-tile { padding: var(--s4); }
 }
 
 /* Payroll: Net pay is the patterned tile, with a slimmer band to suit the cell */
@@ -310,6 +329,16 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .sidebar nav .nav-logout { width: 100%; justify-content: flex-start; background: transparent; border: 0; margin-top: var(--s2); border-top: 1px solid rgb(255 255 255 / .14); border-radius: 0; padding-top: var(--s1); }
 .modal-icon.info { background: #eef1f3; color: var(--slate); }
 .login-forgot { justify-self: center; font-size: 0.875rem; }
+
+/* Login on tablets and phones: the floor becomes a band above the form, the plaque turns to the one-line logo */
+@media (max-width: 900px) {
+  .login-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login-floor { padding: var(--s5) var(--s3); background-size: 220px; }
+  .login-plaque { width: min(340px, 100%); padding: var(--s4); }
+  .plaque-logo { width: 220px; }
+  .login-side { place-items: start center; padding: var(--s5) var(--s3) var(--s6); }
+  .login-head h2 { font-size: 1.75rem; }
+}
 
 /* ---------- brief forms ("sheets"): grouped blocks of fields, like the brief's sample pages ---------- */
 .sheet { display: grid; gap: var(--s3); }

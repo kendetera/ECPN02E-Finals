@@ -167,7 +167,7 @@ Fired-pigment palette: three earth pigments on a warm limewash floor, with ink-d
 
 ### Hierarchy
 - **Display** (800, `clamp(1.875rem, 2.7vw, 2.625rem)`, 1.05, -0.025em): the headline figure on the patterned dashboard tile, in oxblood.
-- **Headline** (800, 1.875rem, 1.15, -0.02em; 1.5rem under 900px): page titles (`h1`), balanced wrap. Login title is 2.125rem.
+- **Headline** (800, 1.875rem, 1.15, -0.02em; 1.5rem under 900px): page titles (`h1`), balanced wrap. The login form title (`h2`) is 2.125rem, 1.75rem under 900px.
 - **Figure** (800, `clamp(1.5rem, 2vw, 1.875rem)`, -0.02em): stat-tile counts and amounts. Cart total 1.5rem, summary cells 1.25rem.
 - **Title** (750, 1.0625rem): panel headings (`h2`).
 - **Body** (400, 16px, 1.45): running text; tables at 0.875rem; buttons 700 at 0.9375rem.
@@ -210,7 +210,7 @@ Square and laid. Corners are at most 3px (`rounded.tile`) on tiles, buttons, inp
 The motif is a single 200-unit drawing: four ochre quarter-discs with slate arcs in the corners, an oxblood ring and diamond medallion with a tile-coloured inner diamond and ochre centre, and four slate petals. Ordinary tiles show only a 40px top-right quarter (ochre disc to 21px, slate arc at 28–30px), drawn in CSS gradients.
 
 ### Named Rules
-**The One Patterned Tile Rule.** Exactly one element per screen carries the full pattern: the dashboard's Today's sales tile (pattern field on its right 30%), or a `.patterned` band (a 40px pattern strip under a 3px oxblood rule along the top of the page's main tile: the registration form, user account form, POS cart, report results tile (the band sits on a wrapper around a borderless table well, so the pattern stays outside the horizontal scroll), login tile at 96px, payroll's Net pay cell at 26px). A patterned element drops its quarter corner. A second full pattern on a screen is off-system.
+**The One Patterned Tile Rule.** Exactly one element per screen carries the full pattern: the dashboard's Today's sales tile (pattern field on its right 30%), or a `.patterned` band (a 40px pattern strip under a 3px oxblood rule along the top of the page's main tile: the registration form, user account form, POS cart, report results tile (the band sits on a wrapper around a borderless table well, so the pattern stays outside the horizontal scroll), payroll's Net pay cell at 26px). On Login the full pattern is the whole left tile, the store floor, at floor scale (300 to 480px per tile, about two and a half across; 220px under 900px) with an oxblood plaque laid into it carrying only the logo. A patterned element drops its quarter corner. A second full pattern on a screen is off-system.
 
 **The Quarter Corner Rule.** Every other panel, card, stat tile and POS product shows the quarter-motif in its top-right corner, and clears it with 44px of top padding so the heading sits beneath the corner rather than beside it.
 
@@ -234,7 +234,7 @@ Solid, square-shouldered, 44px tall.
 - **Background:** tile.
 - **Shadow Strategy:** none (Flat Floor Rule).
 - **Border:** 4px line-colour grout joint.
-- **Internal Padding:** 24px; panels take 44px on top to clear the quarter corner (16px for POS products, 12/16px for summary cells, 32px for the login tile).
+- **Internal Padding:** 24px; panels take 44px on top to clear the quarter corner (16px for POS products, 12/16px for summary cells, 48px round the login form and the login plaque).
 - **Report results tile:** a grout-framed tile holding a borderless, horizontally scrolling table well; the patterned band belongs to the frame, not the scroll area.
 - **Stat tile:** min 148px tall, label top, heavy figure bottom, quarter corner.
 - **Summary strip:** four tile cells in a grout grid, muted label over a 1.25rem figure; the last figure in oxblood.
