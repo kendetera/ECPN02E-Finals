@@ -6,6 +6,7 @@ import PageHead from '../components/PageHead.jsx';
 import { CATEGORIES, PRODUCTS, findProduct } from '../../../shared/catalog.js';
 import { DISCOUNTS, priceOrder, changeFor, evaluate } from '../../../shared/pos.js';
 
+const amount = (n) => (n === null || n === undefined || n === '' ? '' : peso(n)); // order outputs carry the peso sign
 const money = (n) => (n === null || n === undefined || n === '' ? '' : Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const MAX_QTY = 9999; // same limit as the server (server/store/sales.js)
 const KEYS = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', '0', '.', 'C', '+'];
@@ -25,37 +26,41 @@ export default function Pos() {
   const [saleNo, setSaleNo] = useState(null);     // Sale ID after SAVE, for UPDATE
   const [target, setTarget] = useState('qty');    // which field the keypad types into
   const [popup, setPopup] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);  // { at: 'item' | 'pay' | 'save', msg }, shown beside its cause
+  const [stale, setStale] = useState(false);   // totals were cleared by a change after ENTER
   const [busy, setBusy] = useState(false);
   const qtyRef = useRef(null);
+  const cashRef = useRef(null);
 
   const shown = CATEGORIES.find((c) => c.key === category);
   const lastLine = priced?.lines.at(-1);
 
-  const invalidate = () => { setPriced(null); setChange(null); };
+  const invalidate = () => { if (priced) setStale(true); setPriced(null); setChange(null); };
+  const fail = (at, msg) => setError({ at, msg });
+
 
   const choose = (p) => {
     setProduct(p);
     setCategory(p.category ?? category);
     setQty('1');
-    setError('');
+    setError(null);
     qtyRef.current?.focus();
   };
 
   const searchProduct = () => {
     const p = PRODUCTS.find((x) => x.id === picked);
-    if (!p) return setError('Select a product first.');
+    if (!p) return fail('item', 'Select a product first.');
     choose(p);
     document.getElementById(`tile-${p.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
   const addToCart = () => {
-    if (!product) return setError('Pick a product from the photos or the dropdown.');
+    if (!product) return fail('item', 'Pick a product from the photos or the dropdown.');
     const q = evaluate(qty);
-    if (!Number.isInteger(q) || q < 1) return setError('Quantity must be a whole number of at least 1.');
+    if (!Number.isInteger(q) || q < 1) return fail('item', 'Quantity must be a whole number of at least 1.');
     const inCart = cart.find((l) => l.product_id === product.id)?.quantity ?? 0;
-    if (q + inCart > MAX_QTY) return setError(`At most ${MAX_QTY.toLocaleString('en-PH')} of one item per sale.`);
-    setError('');
+    if (q + inCart > MAX_QTY) return fail('item', `At most ${MAX_QTY.toLocaleString('en-PH')} of one item per sale.`);
+    setError(null);
     setCart((c) => {
       const existing = c.find((l) => l.product_id === product.id);
       return existing
@@ -83,43 +88,54 @@ export default function Pos() {
   const enter = () => {
     if (target === 'cash' && /[-+*/]/.test(cash)) {
       const v = evaluate(cash);
-      if (v === null) return setError('Cash Given is not a valid amount.');
+      if (v === null) return fail('pay', 'Cash Given is not a valid amount.');
       setCash(String(v));
       return;
     }
     if (target === 'qty' && /[-+*/]/.test(qty)) {
       const v = evaluate(qty);
-      if (v === null) return setError('Quantity is not a valid number.');
+      if (v === null) return fail('item', 'Quantity is not a valid number.');
       setQty(String(v));
       return;
     }
-    if (!cart.length) return setError('Add at least one item to the cart first.');
-    setError('');
+    if (!cart.length) return fail('pay', 'Add at least one item to the cart first.');
+    setError(null);
     setPriced(priceOrder(cart, discount));
+    setStale(false);
     setChange(null);
+    // totals are in, so the next thing typed is the cash: point the keypad (and the cursor) there
+    setTarget('cash');
+    cashRef.current?.focus();
+  };
+
+  // Enter in Cash Given does the next payment step: total the order first, then work out the change.
+  const cashKey = (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (priced) calculateChange(); else enter();
   };
 
   const calculateChange = () => {
-    if (!priced) return setError('Press ENTER to compute the totals first.');
+    if (!priced) return fail('pay', 'Press ENTER to compute the totals first.');
     const c = evaluate(cash);
-    if (c === null) return setError('Enter the Cash Given.');
-    if (c < priced.total_discounted) return setError(`Cash Given is short by ${peso(priced.total_discounted - c)}.`);
-    setError('');
+    if (c === null) return fail('pay', 'Enter the Cash Given.');
+    if (c < priced.total_discounted) return fail('pay', `Cash Given is short by ${peso(priced.total_discounted - c)}.`);
+    setError(null);
     setCash(String(c));
     setChange(changeFor(c, priced.total_discounted));
   };
 
   const send = async (method) => {
-    if (!priced || change === null) return setError('Press ENTER, then CALCULATE CHANGE before saving.');
+    if (!priced || change === null) return fail('save', 'Press ENTER, then Calculate Change, before saving.');
     setBusy(true);
-    setError('');
+    setError(null);
     try {
       const body = { items: cart.map(({ product_id, quantity }) => ({ product_id, quantity })), discount, cash: Number(cash) };
       const res = await api(method === 'POST' ? '/sales' : `/sales/${saleNo}`, { method, body });
       setSaleNo(res.sale.sale_no);
       setPopup(method === 'POST' ? `Sale saved. Sale ID ${res.sale.sale_no}.` : `Sale ID ${res.sale.sale_no} updated.`);
     } catch (err) {
-      setError(err.message);
+      fail('save', err.message);
     } finally {
       setBusy(false);
     }
@@ -127,10 +143,10 @@ export default function Pos() {
 
   const newOrder = () => {
     setProduct(null); setQty(''); setCart([]); setDiscount('none'); setCash('');
-    setPicked(''); setSaleNo(null); setError(''); invalidate();
+    setPicked(''); setSaleNo(null); setError(null); invalidate(); setStale(false); setTarget('qty');
   };
 
-  // Keypad: types into Quantity or Cash Given (whichever was last focused).
+  // Keypad: types into Quantity or Cash Given (whichever was last focused, or Cash Given after ENTER).
   const press = (k) => {
     const set = target === 'cash' ? setCash : setQty;
     set((value) => (k === 'C' ? '' : value + k)); // build on the latest value, even for fast taps
@@ -179,37 +195,28 @@ export default function Pos() {
       </div>
       </div>
 
-      {/* Right: the order ticket, in task order (details and cart, then discount, keypad, payment) */}
+      {/* Right: the order ticket, top to bottom in the order a sale happens:
+          item and cart, then the discount, then payment (ENTER, totals, cash, change, save) */}
       <aside className="pos-order" aria-label="Order">
         <div className="card order-details">
           <h2>Order Details</h2>
           <div className="od-grid">
             <Out label="Name of an Item" value={product?.name ?? ''} />
-            <label className="field">
+            <label className={`field${target === 'qty' ? ' keypad-target' : ''}`}>
               <span>Quantity</span>
               <input ref={qtyRef} value={qty} inputMode="numeric" onFocus={() => setTarget('qty')} onClick={() => setTarget('qty')}
                 onChange={(e) => setQty(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addToCart()} />
             </label>
-            <Out label="Price" value={product ? money(product.price) : ''} />
-            <button type="button" className="add-cart" onClick={addToCart} disabled={!product}>
+            <Out label="Price" value={product ? amount(product.price) : ''} />
+            <button type="button" className="add-cart secondary" onClick={addToCart} disabled={!product}>
               <ShoppingCart size={18} aria-hidden="true" /> Add to cart
             </button>
-            <Out label="Discount Amount" value={money(lastLine?.discount_amount)} />
-            <Out label="Discounted Amount" value={money(lastLine?.discounted_amount)} />
-            <Out label="Total Quantity" value={priced?.total_quantity ?? ''} />
-            <Out label="Total Discount Given" value={money(priced?.total_discount)} />
-            <Out label="Total Discounted Amount" value={money(priced?.total_discounted)} strong />
-            <label className="field">
-              <span>Cash Given</span>
-              <input value={cash} inputMode="decimal" onFocus={() => setTarget('cash')} onClick={() => setTarget('cash')}
-                onChange={(e) => { setCash(e.target.value); setChange(null); }} />
-            </label>
-            <Out label="Change" value={money(change)} strong />
           </div>
+          <Problem at="item" error={error} />
 
           <h3>Cart</h3>
           {cart.length === 0 ? (
-            <p className="muted cart-empty">No items yet.</p>
+            <p className="muted cart-empty">No items yet. Tap a product photo to start.</p>
           ) : (
             <div className="cart-scroll">
             <table className="compact cart-table">
@@ -242,9 +249,17 @@ export default function Pos() {
             </table>
             </div>
           )}
+          {/* the last cart line's own discount, as the brief lists it, named so it isn't read as an order total */}
+          <div className="last-line">
+            {cart.length > 0 && <p className="last-line-name">Last item: <strong>{cart.at(-1).name}</strong></p>}
+            <div className="od-grid">
+              <Out label="Discount Amount" value={amount(lastLine?.discount_amount)} />
+              <Out label="Discounted Amount" value={amount(lastLine?.discounted_amount)} />
+            </div>
+          </div>
         </div>
 
-        <div className="card order-actions">
+        <div className="card order-discounts">
           <h2>Order Discount Options</h2>
           <div className="discounts" role="radiogroup" aria-label="Order Discount Options">
             {DISCOUNTS.map((d) => (
@@ -255,24 +270,47 @@ export default function Pos() {
               </label>
             ))}
           </div>
-          <div className="pos-buttons">
-            <button type="button" onClick={calculateChange}>Calculate Change</button>
-            <button type="button" className="secondary" onClick={newOrder}>New</button>
-            <button type="button" onClick={() => send('POST')} disabled={busy || saleNo !== null || change === null}
-              title={change === null ? 'Press ENTER, then Calculate Change, to enable Save' : undefined}>Save</button>
-            <button type="button" onClick={() => send('PUT')} disabled={busy || saleNo === null}>Update</button>
+        </div>
+
+        <div className="card order-payment">
+          <h2>Payment</h2>
+          {/* the order's totals; what the customer pays is the screen's one patterned tile */}
+          <div className="summary pos-totals" aria-live="polite">
+            <div><span>Total Quantity</span><strong>{priced ? priced.total_quantity : '—'}</strong></div>
+            <div><span>Total Discount Given</span><strong>{priced ? peso(priced.total_discount) : '—'}</strong></div>
+            <div className="patterned pos-due"><span>Total Discounted Amount</span><strong>{priced ? peso(priced.total_discounted) : '—'}</strong></div>
           </div>
+          {cart.length > 0 && !priced && (
+            <p className="note" role="status">{stale ? 'The order changed. Press ENTER to total it again.' : 'Press ENTER to total the order.'}</p>
+          )}
+          <div className="od-grid">
+            <label className={`field${target === 'cash' ? ' keypad-target' : ''}`}>
+              <span>Cash Given</span>
+              <input ref={cashRef} value={cash} inputMode="decimal" onFocus={() => setTarget('cash')} onClick={() => setTarget('cash')}
+                onChange={(e) => { setCash(e.target.value); setChange(null); }} onKeyDown={cashKey} />
+            </label>
+            <Out label="Change" value={amount(change)} strong className={change !== null ? 'paid' : ''} />
+          </div>
+          <Problem at="pay" error={error} />
           <div className="keypad" aria-label={`Keypad, typing into ${target === 'cash' ? 'Cash Given' : 'Quantity'}`}>
-            <button type="button" className="enter" onMouseDown={(e) => e.preventDefault()} onClick={enter}>ENTER</button>
+            {/* on-screen keys are for touch; keyboard users type in the fields, so the keys stay out of the Tab order */}
+            <button type="button" tabIndex={-1} className="enter" onMouseDown={(e) => e.preventDefault()} onClick={enter}>ENTER</button>
             {KEYS.map((k) => (
-              <button key={k} type="button" className="key" onMouseDown={(e) => e.preventDefault()} onClick={() => press(k)}>
+              <button key={k} type="button" tabIndex={-1} className="key" onMouseDown={(e) => e.preventDefault()} onClick={() => press(k)}>
                 {k === '*' ? '×' : k === '/' ? '÷' : k}
               </button>
             ))}
           </div>
           <p className="muted keypad-note">Keypad types into <strong>{target === 'cash' ? 'Cash Given' : 'Quantity'}</strong>.</p>
+          <div className="pos-buttons">
+            <button type="button" onClick={calculateChange}>Calculate Change</button>
+            <button type="button" onClick={() => send('POST')} disabled={busy || saleNo !== null || change === null}
+              title={change === null ? 'Press ENTER, then Calculate Change, to enable Save' : undefined}>Save</button>
+            <button type="button" onClick={() => send('PUT')} disabled={busy || saleNo === null}>Update</button>
+            <button type="button" className="secondary" onClick={newOrder}>New</button>
+          </div>
           {saleNo !== null && <p className="note">Saved as Sale ID {saleNo}. Change the order and press Update, or New for the next customer.</p>}
-          {error && <p className="error" role="alert">{error}</p>}
+          <Problem at="save" error={error} />
         </div>
       </aside>
       </div>
@@ -281,9 +319,12 @@ export default function Pos() {
   );
 }
 
-const Out = ({ label, value, strong }) => (
-  <label className={`field${strong ? ' strong' : ''}`}>
+const Out = ({ label, value, strong, className = '' }) => (
+  <label className={`field${strong ? ' strong' : ''} ${className}`.trim()}>
     <span>{label}</span>
     <input value={value} readOnly tabIndex={-1} />
   </label>
 );
+
+// An error shown right beside the part of the order that caused it.
+const Problem = ({ at, error }) => (error?.at === at ? <p className="error" role="alert">{error.msg}</p> : null);
