@@ -45,7 +45,9 @@ test('keypad arithmetic follows + − × ÷ precedence, no eval', () => {
 
 test('the catalogue matches the prelim store', () => {
   assert.deepEqual(CATEGORIES.map((c) => [c.label, c.products.length]), [
-    ['Utensils', 18], ['Bags', 18], ['Perfumes', 24], ['Lights', 24], ['Shoes', 24],
+    ['Utensils', 24], ['Bags', 24], ['Perfumes', 24], ['Lights', 24], ['Shoes', 24],
   ]);
   assert.deepEqual(findProduct('lights-18'), { id: 'lights-18', name: 'Light 18', price: 51200, image: '/products/lights/product-18.png', category: 'lights' });
+  assert.equal(findProduct('kitchen-19').image, '/products/kitchen/product-19.jpg');
+  assert.equal(findProduct('bags-24').image, '/products/bags/product-24.jpg');
 });

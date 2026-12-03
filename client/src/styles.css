@@ -427,9 +427,13 @@ td.empty { text-align: center; padding: var(--s6) var(--s3); display: table-cell
 .pos-tabs .tab:hover:not(:disabled) { background: #fff; border-color: var(--slate); }
 .pos-tabs .tab.on { background: var(--ox); color: #fff; border-color: var(--ox); }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--gap); background: var(--line); border: var(--gap) solid var(--line); border-radius: var(--radius); }
-.product { display: grid; gap: var(--s1); align-content: start; justify-items: stretch; padding: var(--s1); min-height: 0; border: 0; border-radius: 0; background: var(--tile); color: var(--ink); text-align: center; font-weight: 600; font-size: 0.8125rem; }
-.product img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.product { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); align-content: start; justify-items: stretch; padding: var(--s1); min-height: 0; border: 0; border-radius: 0; background: var(--tile); color: var(--ink); text-align: center; font-weight: 600; font-size: 0.8125rem; }
+/* a fixed square frame, so a tile keeps its size before its photo loads and whatever the photo's shape */
+.product-photo { position: relative; display: block; width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.product-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-name { display: grid; gap: 2px; }
+/* names always take two lines, so a long perfume name doesn't make its tile taller than its neighbours */
+.product-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; min-height: 2.7em; }
 .product strong { display: block; color: var(--ox); white-space: nowrap; }
 .product:hover:not(:disabled) { background: #fff; border: 0; }
 .product.picked { box-shadow: inset 0 0 0 3px var(--ochre); background: #fff; }
