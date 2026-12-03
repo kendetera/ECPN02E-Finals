@@ -188,8 +188,9 @@ export default function Pos() {
           <button key={p.id} id={`tile-${p.id}`} type="button"
             className={`product${product?.id === p.id ? ' picked' : ''}`}
             onClick={() => choose({ ...p, category: shown.key })}>
-            <img src={p.image} alt="" loading="lazy" width="256" height="256" />
-            <span className="product-name">{p.name} <strong>{peso(p.price)}</strong></span>
+            {/* every tile is the same size in every store: a square photo frame and a two-line name */}
+            <span className="product-photo"><img src={p.image} alt="" loading="lazy" width="256" height="256" /></span>
+            <span className="product-name"><span className="product-title">{p.name}</span> <strong>{peso(p.price)}</strong></span>
           </button>
         ))}
       </div>

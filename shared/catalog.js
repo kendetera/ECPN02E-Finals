@@ -1,5 +1,6 @@
 // POS catalogue, ported from the prelim store (C:\xampp\htdocs\store\php\store-page.php).
-// Photos are served from /products/<category>/product-<n>.png (client/public/products).
+// Photos are served from /products/<category>/product-<n>.png (client/public/products); an entry's
+// optional third value names another file type, e.g. 'jpg' for the items added after the prelim.
 // The server prices every sale from this list, never from what the browser sends.
 const RAW = {
   kitchen: {
@@ -8,6 +9,7 @@ const RAW = {
       ['Utensils 1', 1200], ['Utensils 2', 1200], ['Utensils 3', 300], ['Utensils 4', 200], ['Utensils 5', 1000], ['Utensils 6', 1200],
       ['Utensils 7', 1500], ['Utensils 8', 2100], ['Utensils 9', 950], ['Utensils 10', 1000], ['Utensils 11', 1200], ['Utensils 12', 1280],
       ['Utensils 13', 2900], ['Utensils 14', 1900], ['Utensils 15', 1200], ['Utensils 16', 800], ['Utensils 17', 600], ['Utensils 18', 400],
+      ['Utensils 19', 1350, 'jpg'], ['Utensils 20', 2450, 'jpg'], ['Utensils 21', 3200, 'jpg'], ['Utensils 22', 2800, 'jpg'], ['Utensils 23', 1650, 'jpg'], ['Utensils 24', 1950, 'jpg'],
     ],
   },
   bags: {
@@ -16,6 +18,7 @@ const RAW = {
       ['LP Bag 1', 1200], ['LP Bag 2', 300], ['LP Bag 3', 300], ['LP Bag 4', 1200], ['LP Bag 5', 200], ['LP Bag 6', 500],
       ['LP Bag 7', 500], ['LP Bag 8', 1100], ['LP Bag 9', 900], ['LP Bag 10', 300], ['LP Bag 11', 200], ['LP Bag 12', 1280],
       ['LP Bag 13', 900], ['LP Bag 14', 900], ['LP Bag 15', 1200], ['LP Bag 16', 1800], ['LP Bag 17', 600], ['LP Bag 18', 1200],
+      ['LP Bag 19', 900, 'jpg'], ['LP Bag 20', 1500, 'jpg'], ['LP Bag 21', 1100, 'jpg'], ['LP Bag 22', 2400, 'jpg'], ['LP Bag 23', 3500, 'jpg'], ['LP Bag 24', 800, 'jpg'],
     ],
   },
   perfumes: {
@@ -52,11 +55,11 @@ const RAW = {
 export const CATEGORIES = Object.entries(RAW).map(([key, { label, products }]) => ({
   key,
   label,
-  products: products.map(([name, price], i) => ({
+  products: products.map(([name, price, type = 'png'], i) => ({
     id: `${key}-${i + 1}`,
     name,
     price,
-    image: `/products/${key}/product-${i + 1}.png`,
+    image: `/products/${key}/product-${i + 1}.${type}`,
   })),
 }));
 
